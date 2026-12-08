@@ -599,8 +599,12 @@ const SCRIPT = (cas) => `(async () => {
       const texte = zone.textContent;   // ⭐ INVARIANT : le rendu ne doit JAMAIS changer le texte saisi
       fini = await rendu(); zone.dispatchEvent(new InputEvent('input', { bubbles: true })); await fini();
       const texte2 = zone.textContent;  // ce que le moteur RELIT au tour suivant
-      let carte = null; const sp = zone.querySelector('[data-key]');
-      if (sp) { sp.dispatchEvent(new MouseEvent('click', { bubbles: true })); await attendre(150);
+      /* ⭐ 09/12/2026 (liste n° 675) : ce test échouait par moments, surtout en CI (deux fois de suite sur la même PR, vert cinq fois en
+         local) : une seule attente fixe de 150 ms après le clic, alors qu'un nouveau rendu peut remplacer la marque entre-temps.
+         On reprend la marque et on reclique, cinq essais au plus ; la carte doit toujours s'ouvrir, l'exigence ne change pas. */
+      let carte = null;
+      for (let essai = 0; essai < 5 && carte !== true; essai++) { const sp = zone.querySelector('[data-key]'); if (!sp) break;
+        sp.dispatchEvent(new MouseEvent('click', { bubbles: true })); await attendre(150 + 100 * essai);
         const c = document.getElementById('vdc-cardpop'); carte = !!(c && c.style.display === 'block' && (c.textContent || '').trim().length > 10); }
       // L'etat AFFIRMATIF (applique / marques) est capture AVANT le geste « appliquer » : le verdict « rien »
       // porte sur ce que le moteur a fait SEUL, pas sur ce que l'utilisateur vient de lui demander.
