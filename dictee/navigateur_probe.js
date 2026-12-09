@@ -486,6 +486,12 @@ const CAS = [
   { txt: 'Elle a depuis publier deux livres.', attendu: ['publié'], pourquoi: 'CONTRE-GARDE liste 675 : l’infinitif écrit pour le participe reste corrigé à travers « depuis »' },
   { txt: 'Il chute sous les 50 % face à la concurrence.', rien: true, pourquoi: 'liste 675 : « les 50 % face à » — « face » n’est pas le nom de « les »' },
   { txt: 'Les 3 face du dé sont rouges.', corrigeAttendu: ['face', 'faces'], pourquoi: 'CONTRE-GARDE liste 675 : sans symbole d’unité, le nom après le nombre s’accorde toujours' },
+  /* ⭐ liste n° 676 (09/12/2026) : « a » + adverbe + participe reste l'auxiliaire, même après un mot qui a aussi une lecture de
+     verbe (« orange », « rose », « fraise » : il orange, il rose, il fraise). Sans l'adverbe la garde existait déjà (liste n° 194). */
+  { txt: 'La voiture orange a ensuite démarré.', rien: true, pourquoi: 'liste 676 : « a ensuite démarré » après un adjectif de couleur — pas « à »' },
+  { txt: 'Le fruit orange a vite disparu.', rien: true, pourquoi: 'liste 676 : même chose avec « vite » et un participe en -u' },
+  { txt: 'Il mange a midi.', attendu: ['à'], pourquoi: 'CONTRE-GARDE liste 676 : après un verbe, « a » devant un nom reste corrigé en « à »' },
+  { txt: 'Il arrive a enfin dormir.', attendu: ['à'], pourquoi: 'CONTRE-GARDE liste 676 : adverbe puis INFINITIF — c’est bien « à »' },
   // ⑤ bis — GENRE PAR COLLISION D'ACCENT (18/09/2026, faute vue par Rem et muette : « marché provençale »). « marché » (m) et
   //    « marche » (f) partagent la clé sans accent : le genre ne vient que de la table des collisions (_GCOLL, dans le moteur — mesuré par
   //    ablation : ces deux cas n'isolent AUCUN asset, ils gardent le BRANCHEMENT de la règle dans la page). Orange : proposé, pas appliqué.
