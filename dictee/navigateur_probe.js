@@ -477,6 +477,15 @@ const CAS = [
   { txt: 'Sacha est venue hier.', rien: true, orangeInterdit: 'venue', pourquoi: 'CONTRE-GARDE (listes 443 et 668) : prénom masculin ET féminin — ni rouge ni orange, même avec 94 % de garçons' },
   { txt: 'il a eu un grand succes hier.', corrigeAttendu: ['succes', 'succès'], pourquoi: 'CONTRE-GARDE liste 668 : « Succès » est un prénom de la table, le mot sans accent reste corrigé comme un mot' },
   { txt: 'ce matin helene est venue au marché.', corrigeAttendu: ['helene', 'Hélène'], casse: true, pourquoi: 'liste 668 : un prénom très donné écrit en minuscule et sans accent reçoit sa graphie de référence, plus « hellène »' },
+  /* ⭐ liste n° 675 (08/12/2026) : trois marques ROUGES fausses vues sur du texte rédigé sans faute (publications, titres de presse).
+     ① le trait d'union insécable (U+2011) n'était pas lu comme un trait d'union : l'inversion « suffiront‑elles » n'était plus vue ;
+     ② « depuis » entre l'auxiliaire et le participe était pris pour une préposition devant un infinitif ;
+     ③ après « 50 % » ou « 30 € », le nom suivant était accordé avec le déterminant du nombre. */
+  { txt: 'Ces mesures suffiront‑elles à rassurer les clients ?', rien: true, pourquoi: 'liste 675 : trait d’union insécable dans une inversion — ni « à → ont » ni « rassurer → rassuré »' },
+  { txt: 'Le groupe a depuis publié un rapport.', rien: true, pourquoi: 'liste 675 : « a depuis publié » — « depuis » est ici un adverbe, le participe est juste' },
+  { txt: 'Elle a depuis publier deux livres.', attendu: ['publié'], pourquoi: 'CONTRE-GARDE liste 675 : l’infinitif écrit pour le participe reste corrigé à travers « depuis »' },
+  { txt: 'Il chute sous les 50 % face à la concurrence.', rien: true, pourquoi: 'liste 675 : « les 50 % face à » — « face » n’est pas le nom de « les »' },
+  { txt: 'Les 3 face du dé sont rouges.', corrigeAttendu: ['face', 'faces'], pourquoi: 'CONTRE-GARDE liste 675 : sans symbole d’unité, le nom après le nombre s’accorde toujours' },
   // ⑤ bis — GENRE PAR COLLISION D'ACCENT (18/09/2026, faute vue par Rem et muette : « marché provençale »). « marché » (m) et
   //    « marche » (f) partagent la clé sans accent : le genre ne vient que de la table des collisions (_GCOLL, dans le moteur — mesuré par
   //    ablation : ces deux cas n'isolent AUCUN asset, ils gardent le BRANCHEMENT de la règle dans la page). Orange : proposé, pas appliqué.
@@ -590,8 +599,12 @@ const SCRIPT = (cas) => `(async () => {
       const texte = zone.textContent;   // ⭐ INVARIANT : le rendu ne doit JAMAIS changer le texte saisi
       fini = await rendu(); zone.dispatchEvent(new InputEvent('input', { bubbles: true })); await fini();
       const texte2 = zone.textContent;  // ce que le moteur RELIT au tour suivant
-      let carte = null; const sp = zone.querySelector('[data-key]');
-      if (sp) { sp.dispatchEvent(new MouseEvent('click', { bubbles: true })); await attendre(150);
+      /* ⭐ 09/12/2026 (liste n° 675) : ce test échouait par moments, surtout en CI (deux fois de suite sur la même PR, vert cinq fois en
+         local) : une seule attente fixe de 150 ms après le clic, alors qu'un nouveau rendu peut remplacer la marque entre-temps.
+         On reprend la marque et on reclique, cinq essais au plus ; la carte doit toujours s'ouvrir, l'exigence ne change pas. */
+      let carte = null;
+      for (let essai = 0; essai < 5 && carte !== true; essai++) { const sp = zone.querySelector('[data-key]'); if (!sp) break;
+        sp.dispatchEvent(new MouseEvent('click', { bubbles: true })); await attendre(150 + 100 * essai);
         const c = document.getElementById('vdc-cardpop'); carte = !!(c && c.style.display === 'block' && (c.textContent || '').trim().length > 10); }
       // L'etat AFFIRMATIF (applique / marques) est capture AVANT le geste « appliquer » : le verdict « rien »
       // porte sur ce que le moteur a fait SEUL, pas sur ce que l'utilisateur vient de lui demander.
