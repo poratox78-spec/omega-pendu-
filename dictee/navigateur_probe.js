@@ -492,6 +492,13 @@ const CAS = [
   { txt: 'Le fruit orange a vite disparu.', rien: true, pourquoi: 'liste 676 : même chose avec « vite » et un participe en -u' },
   { txt: 'Il mange a midi.', attendu: ['à'], pourquoi: 'CONTRE-GARDE liste 676 : après un verbe, « a » devant un nom reste corrigé en « à »' },
   { txt: 'Il arrive a enfin dormir.', attendu: ['à'], pourquoi: 'CONTRE-GARDE liste 676 : adverbe puis INFINITIF — c’est bien « à »' },
+  /* ⭐ listes n° 679 et 680 (12/12/2026) : deux fausses marques rouges connues depuis les lignes 675 et 676. */
+  { txt: 'Elle commence a bien travailler.', attendu: ['à'], pourquoi: 'liste 679 : adverbe entre « a » et l’infinitif — une seule marque, le « à »' },
+  { txt: 'Le chien commence a souvent aboyer.', attendu: ['à'], pourquoi: 'liste 679 : adverbe entre « a » et l’infinitif — une seule marque, le « à »' },
+  { txt: 'Il a bien travailler.', attendu: ['travaillé'], pourquoi: 'CONTRE-GARDE liste 679 : sans préposition possible, « a » + adverbe + infinitif donne toujours le participe' },
+  { txt: 'Orange a une nouvelle offre.', rien: true, pourquoi: 'liste 680 : mot à majuscule en tête de phrase, presque jamais verbe, puis « a une » — rien' },
+  { txt: 'Orange a des clients fidèles.', rien: true, pourquoi: 'liste 680 : mot à majuscule en tête de phrase, presque jamais verbe, puis « a des » — rien' },
+  { txt: 'Marche a côté de moi.', attendu: ['à'], pourquoi: 'CONTRE-GARDE liste 680 : un vrai verbe à l’impératif en tête de phrase garde sa correction' },
   // ⑤ bis — GENRE PAR COLLISION D'ACCENT (18/09/2026, faute vue par Rem et muette : « marché provençale »). « marché » (m) et
   //    « marche » (f) partagent la clé sans accent : le genre ne vient que de la table des collisions (_GCOLL, dans le moteur — mesuré par
   //    ablation : ces deux cas n'isolent AUCUN asset, ils gardent le BRANCHEMENT de la règle dans la page). Orange : proposé, pas appliqué.
