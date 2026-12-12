@@ -67,6 +67,17 @@ for (const [t, w, s] of [['Il a rangé sa chambre rapidemt avant le dîner.', 'r
   const f = marques(t).filter((x) => x.word === w); if (f.length !== 1 || f[0].sugg !== s || !f[0].jugeOrtho || f[0].tier !== 'vigilance') err.push('liste n° 399 : « ' + t + ' » : attendu ' + w + ' → ' + s + ' (orange, choisi par le juge), rendu ' + JSON.stringify(f.map((x) => x.sugg + ' ' + x.tier)));
 }
 
+// liste n° 682 (idée de Rem : le second modèle ne prend le relais que là où le correcteur doute). Le fichier du juge porte trois petits réseaux
+// (cfg.TRI) qui relisent la proposition d'une marque ORANGE sur un mot inconnu, parmi des voisins plus larges (2 lettres ou 1 son d'écart) :
+// la proposition change seulement si les trois mettent le même autre mot en tête, avec assez d'avance. Jamais sur une correction rouge.
+if (D._juge.m.cfg.TRI !== 3 || !D._juge.m.trier) err.push('liste n° 682 : le fichier du juge n\'a pas ses trois réseaux de relais (cfg.TRI)');
+for (const [t, w, s] of [['Ma copine ma prété son vélo roje.', 'roje', 'rouge'], ['Le matin je pren mon peti dejené avan lécol.', 'lécol', 'école'], ['La rivière coulle doucement sous le vieux pont.', 'coulle', 'coule']]) {
+  const f = marques(t).filter((x) => x.word === w); if (f.length !== 1 || f[0].sugg !== s || !f[0].trieur || f[0].tier !== 'vigilance') err.push('liste n° 682 : « ' + t + ' » : attendu ' + w + ' → ' + s + ' (orange, choisi par le relais), rendu ' + JSON.stringify(f.map((x) => x.sugg + ' ' + x.tier + (x.trieur ? ' relais' : ''))));
+}
+{ const f = marques('Le matin je pren mon peti dejené avan lécol.').filter((x) => x.word === 'pren'); if (f.length !== 1 || f[0].sugg !== 'prends' || f[0].trieur || f[0].tier !== 'auto') err.push('liste n° 682, CONTRE-GARDE : une correction rouge (« pren » → prends) n\'est jamais relue par le relais, rendu ' + JSON.stringify(f.map((x) => x.sugg + ' ' + x.tier + (x.trieur ? ' relais' : '')))); }
+{ const t = 'Ma copine ma prété son vélo roje.', a = marques(t).length, tt = D._juge.TT; D._juge.TT = 1e9; const b = D.diagnoseAll(t).flags; D._juge.TT = tt;
+  if (b.length !== a || b.some((x) => x.trieur)) err.push('liste n° 682, CONTRE-GARDE : le relais ne crée ni ne retire aucune marque (avec ' + a + ', sans ' + b.length + ')'); }
+
 // liste n° 661 (idée de Rem : le pendu) : LA COHORTE. D'un mot INCONNU on garde la première lettre, la longueur à 2 près et le sac des lettres sans leur ordre ;
 // les premiers mots du dictionnaire compatibles entrent parmi les candidats du juge. Seule, la cohorte ferait moins bien que le tri de l'orthographe : elle propose,
 // le juge choisit avec la phrase. Mots déformés à la main par programme (lettres ôtées, échangées), jamais tirés d'un corpus.

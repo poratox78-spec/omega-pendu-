@@ -33813,7 +33813,7 @@ function spellUnknown(tok,atStart,T,idx){
      3 Mo, JavaScript pur (aucun GPU, aucune bibliothèque), une passe par phrase ; le texte ne sort jamais de la machine. Entraîné sur du français
      public fauté au hasard (dictee/juge_train.py) ; le corpus dys privé ne sert qu'à le mesurer. Modèle ≠ poids : réentraîner = changer le .bin.
      Le calcul est ASYNCHRONE (jugeAnalyse, tranche par tranche, puis re-rendu) ; diagnoseAll ne lit que le cache, donc sans modèle chargé rien ne change. */
-  var _JG={m:null,cache:new Map(),TO:8,FO:500,TAU:4,TV:0.85,TP:0.7,TQ:0.6,TA:4,TAIT:{'accord pluriel à vérifier':1,'genre déterminant':1,'accord sujet-verbe à vérifier':1,'accord du verbe au sujet nominal à vérifier':1,'accord verbe à vérifier':1,'nombre du déterminant à vérifier':1,'accord participe':1,'accord participe à vérifier':1,'accord adjectif à vérifier':1,'accord genre à vérifier':1}};
+  var _JG={m:null,cache:new Map(),TT:3,TO:8,FO:500,TAU:4,TV:0.85,TP:0.7,TQ:0.6,TA:4,TAIT:{'accord pluriel à vérifier':1,'genre déterminant':1,'accord sujet-verbe à vérifier':1,'accord du verbe au sujet nominal à vérifier':1,'accord verbe à vérifier':1,'nombre du déterminant à vérifier':1,'accord participe':1,'accord participe à vérifier':1,'accord adjectif à vérifier':1,'accord genre à vérifier':1}};
   function _jgMoteur(buf){
     var u8=new Uint8Array(buf.buffer||buf,buf.byteOffset||0,buf.byteLength),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
     var hl=dv.getUint32(4,true),H=JSON.parse(new TextDecoder().decode(u8.subarray(8,8+hl))),o=8+hl,P={__proto__:null},cfg=H.cfg;
@@ -33863,7 +33863,21 @@ function spellUnknown(tok,atStart,T,idx){
       for(var j=0;j<DM;j++){px[j]=h[t*DM+j];px[DM+j]=t+1<T?h[(t+1)*DM+j]:0;}
       lin(P['pt.0.weight'],P['pt.0.bias'],2*DM,96,px,0,pm,0);for(j=0;j<96;j++)pm[j]=gelu(pm[j]);lin(P['pt.2.weight'],P['pt.2.bias'],96,4,pm,0,pv,0);
       var mx=Math.max(pv[0],pv[1],pv[2],pv[3]),so=0,e=[0,0,0,0];for(j=0;j<4;j++){e[j]=Math.exp(pv[j]-mx);so+=e[j];}for(j=0;j<4;j++)e[j]/=so;return e;}
-    return {cfg:cfg,lire:lire,noter:noter,ponct:ponct,octets:u8.byteLength};}
+    /* ⭐ liste n° 682 — le second modèle (trieur). Entrée par candidat : la phrase au mot, le candidat, le mot écrit, leurs produits, puis
+       14 traits (les 8 du juge, la note du juge moins celle du mot écrit, même son, même première lettre, écart de longueur, candidat du
+       juge ou voisin large, proposition actuelle du correcteur). Rend une liste de notes par réseau. */
+    var NT=cfg.TRI|0,TI=5*DP+14,ti=new Float32Array(TI),t1=new Float32Array(128),t2=new Float32Array(64),thp=new Float32Array(DP),twp=new Float32Array(DP);
+    function trier(h,t,w,cands,sc,ip){var R=[],CP=[],k,c,j;lin(P['ph.weight'],P['ph.bias'],DM,DP,h,t*DM,thp,0);lin(P['pc.weight'],P['pc.bias'],DE,DP,vec(w),0,twp,0);
+      for(c=0;c<cands.length;c++){var q0=new Float32Array(DP);lin(P['pc.weight'],P['pc.bias'],DE,DP,vec(cands[c].m),0,q0,0);CP.push(q0);}
+      for(k=0;k<NT;k++){var pre='tri.'+k+'.',W0=P[pre+'0.weight'],b0=P[pre+'0.bias'],W3=P[pre+'3.weight'],b3=P[pre+'3.bias'],W5=P[pre+'5.weight'],b5=P[pre+'5.bias'],S=[];
+        for(c=0;c<cands.length;c++){var cd=cands[c],q=CP[c],tr=cd.tr,o=5*DP;
+          for(j=0;j<DP;j++){ti[j]=thp[j];ti[DP+j]=q[j];ti[2*DP+j]=twp[j];ti[3*DP+j]=thp[j]*q[j];ti[4*DP+j]=twp[j]*q[j];}
+          for(j=0;j<8;j++)ti[o+j]=tr[j]||0;ti[o+2]/=3;ti[o+4]/=16;
+          ti[o+8]=Math.max(-8,Math.min(8,sc[c+1]-sc[0]))/4;ti[o+9]=cd.pk;ti[o+10]=cd.f1;ti[o+11]=Math.max(-4,Math.min(4,cd.dl))/4;ti[o+12]=cd.nj;ti[o+13]=c===ip?1:0;
+          lin(W0,b0,TI,128,ti,0,t1,0);for(j=0;j<128;j++)t1[j]=gelu(t1[j]);lin(W3,b3,128,64,t1,0,t2,0);var s=b5[0];for(j=0;j<64;j++)s+=W5[j]*gelu(t2[j]);S.push(s);}
+        R.push(S);}
+      return R;}
+    return {cfg:cfg,lire:lire,noter:noter,ponct:ponct,octets:u8.byteLength,trier:NT?trier:null};}
   function setJuge(buf){_JG.m=_jgMoteur(buf);_JG.lt=_JG.m.cfg.LT?_jgLetT(_JG.m.cfg.LT.v):null;_JG.cache=new Map();_JGM.clear();return true;}   // les candidats dépendent du modèle (anagramme si cfg.AN, lettres probables si cfg.LT)
   function loadJuge(url){return fetch(url).then(function(r){if(!r.ok)throw 0;return r.arrayBuffer();}).then(setJuge).catch(function(){return false;});}
   var _JGG={__proto__:null};[["a","à"],["ou","où"],["son","sont"],["ces","ses","c'est","s'est"],["ce","se"],["la","là","l'a"],["ma","m'a"],["ta","t'a"],["sa","ça"],["on","ont"],["mes","mais","met"],["du","dû"],["leur","leurs"],["ni","n'y"],["si","s'y"],["soi","soit"],["dont","donc"],["tout","tous"],["peu","peut","peux"],["par","part"],["sur","sûr"],["quand","quant"],["qu'elle","quelle","quel"],["sans","sens","cent"],["et","est","es"],["en","an"]].forEach(function(g){g.forEach(function(x){_JGG[x]=(_JGG[x]||[]).concat(g);});});
@@ -33923,6 +33937,27 @@ function spellUnknown(tok,atStart,T,idx){
       dice=2*c/(L+n);if(dice<0.75)continue;if(pk===null)pk=phonKey(nu);uw=_jgUtile661(deacc(e[0]));
       C.push([4*dice+(uw.charAt(uw.length-1)===ud.charAt(ud.length-1)?0.5:0)+(phonKey(e[0])===pk?1:0)+0.25*Math.log(e[2]+0.01)/Math.LN10,e[0]]);}}
     C.sort(function(x,y){return y[0]-x[0]||(x[1]<y[1]?-1:x[1]>y[1]?1:0);});return C.slice(0,K).map(function(x){return x[1];});}
+  /* liste n° 682 : les voisins LARGES d'un mot inconnu (2 lettres d'écart au plus, ou 1 son d'écart au plus), les K meilleurs. Le juge
+     ne les reçoit pas (essai de la ligne 673 : sans effet) ; ils ne servent qu'au second modèle. */
+  var _JGV682=new Map(),_GROS682={__proto__:null};'con cons conne connes connard connards connasse couille couilles cul culs merde merdes putain putains pute putes salope salopes salaud salauds bite bites chier chie chies chiant chiante encule encules enculer nique niquer foutre'.split(' ').forEach(function(w){_GROS682[w]=1;});   /* le relais ne remplace jamais une proposition par un mot grossier */
+  function _jgVoisins682(nu,K){var d=deacc(nu);if(!_JGA.C||!/^[a-z]+$/.test(d))return [];var m0=_JGV682.get(nu);if(m0)return m0;var L=d.length,pk=phonKey(nu),sd=d.split('').sort().join(''),C=[],l1,n,k,e,s,c,i,j,a,b;
+    for(l1 in _JGA.C){var B=_JGA.C[l1];for(n=Math.max(2,L-3);n<=L+3;n++){var A=B[n];if(!A)continue;for(k=0;k<A.length;k++){e=A[k];
+      var lv=3;if(Math.abs(n-L)<=2){s=e[1];c=0;i=0;j=0;while(i<L&&j<n){a=sd.charCodeAt(i);b=s.charCodeAt(j);if(a===b){c++;i++;j++;}else if(a<b)i++;else j++;}
+        if(c>=Math.max(L,n)-2)lv=_jgLev(d,deacc(e[0]));}
+      if(e[3]===undefined)e[3]=phonKey(e[0]);var sv=Math.abs(e[3].length-pk.length)<=1?_jgLev(pk,e[3]):3;
+      if(lv>2&&sv>1)continue;
+      C.push([(3-lv)+(sv===0?2:sv===1?1:0)+(l1===d.charAt(0)?0.5:0)+0.25*Math.log(e[2]+0.01)/Math.LN10,e[0]]);}}}
+    C.sort(function(x,y){return y[0]-x[0]||(x[1]<y[1]?-1:x[1]>y[1]?1:0);});var out=C.slice(0,K).map(function(x){return x[1];});if(_JGV682.size>2000)_JGV682.clear();_JGV682.set(nu,out);return out;}
+  /* liste n° 682 : le relais. Pour un mot inconnu de 4 lettres et plus, en minuscules, dont la proposition (ip) est parmi les candidats :
+     les réseaux doivent TOUS mettre le même mot en tête ; on rend ce mot et son avance moyenne sur la proposition. */
+  function _jgTri682(L,p,w,nu,pre,props){var c=_jgCands(w).slice(),vu={__proto__:null},out=null;c.forEach(function(y){vu[y.m.split("'").pop()]=1;});var nj=c.length;
+    _jgVoisins682(nu,30).forEach(function(v){if(v!==nu&&!vu[v]){vu[v]=1;c.push({m:pre+v,tr:_jgTr(nu,pre+v),co:2});}});c=c.slice(0,48);if(c.length<2)return null;
+    var pkn=phonKey(nu),f0=deacc(nu).charAt(0),cs=c.map(function(y,q){var b=y.m.split("'").pop();return {m:y.m,tr:y.tr,pk:phonKey(b)===pkn?1:0,f1:deacc(b).charAt(0)===f0?1:0,dl:b.length-nu.length,nj:q<nj?1:0};});
+    var sc=_JG.m.noter(L.h,p,w,[{m:w,tr:[1,1,0,1,_jgFq(w),1]}].concat(c));
+    props.forEach(function(sp){if(!sp||(out&&out[sp]!==undefined))return;var ip=-1,q;for(q=0;q<c.length;q++)if(_jgLow(c[q].m)===sp){ip=q;break;}if(ip<0)return;
+      var R=_JG.m.trier(L.h,p,w,cs,sc,ip),top=-1,d=0,k;for(k=0;k<R.length;k++){var S=R[k],bi=0;for(q=1;q<S.length;q++)if(S[q]>S[bi])bi=q;if(top<0)top=bi;else if(top!==bi)return;d+=S[bi]-S[ip];}
+      if(top!==ip&&!_GROS682[deacc(c[top].m.split("'").pop())]){out=out||{__proto__:null};out[sp]={m:c[top].m,d:d/R.length};}});
+    return out;}
   function _jgCands(w){var c=_JGM.get(w);if(c)return c;var mm=/^([a-zà-ÿ]{1,3}')(.+)$/.exec(w),pre=mm?mm[1]:'',nu=mm?mm[2]:w,S=new Map();
     var aj=function(x){if(x!==nu&&!S.has(x)){var f=spF(x);if(f>=0.001)S.set(x,f);}},fi=nu.length>=2?_jgFins(nu):[],de=deacc(nu),gd=function(x){if(x!==nu&&!S.has(x)){var f=spF(x);if(f>=0.001)S.set(x,1e6+f);}};   // gd : le top 16 ne les coupe pas
     (_JGG[w]||[]).forEach(function(x){if(x!==w)S.set(x,1e9);});
@@ -33957,12 +33992,19 @@ function spellUnknown(tok,atStart,T,idx){
   function _jgOrtho(tr){var L=_jgLit(tr.t.map(function(y){return y.vr;})),T=L.T,rep=[];for(var p=0;p<T.length;p++){var tk=tr.t[p];if(!tk.ao||tk.k<0)continue;
     var w=T[p],sp=_jgLow(tk.ao),mm=/^([a-zà-ÿ]{1,3}')(.+)$/.exec(w),nu=mm?mm[2]:w,c=_jgCands(w).slice();if(!c.some(function(y){return _jgLow(y.m)===sp;}))c.push({m:sp,tr:_jgTr(nu,sp)});
     var sc=_JG.m.noter(L.h,p,w,[{m:w,tr:[1,1,0,1,_jgFq(w),1]}].concat(c)),bi=-1,bv=-1e9,ss=null;for(var q=1;q<sc.length;q++){if(_jgLow(c[q-1].m)===sp)ss=sc[q];if(sc[q]>bv){bv=sc[q];bi=q;}}
-    if(bi>0&&ss!=null&&_jgLow(c[bi-1].m)!==sp)rep[p]={m:c[bi-1].m,d:bv-ss,co:c[bi-1].co?1:0};}return rep;}
+    if(bi>0&&ss!=null&&_jgLow(c[bi-1].m)!==sp)rep[p]={m:c[bi-1].m,d:bv-ss,co:c[bi-1].co?1:0};
+    if(_JG.m.trier&&nu.length>=4&&_inconnu613(w)&&!/^[A-ZÀ-Þ]/.test(tk.brut)){var t682=_jgTri682(L,p,w,nu,mm?mm[1]:'',[sp,rep[p]?_jgLow(rep[p].m):null]);if(t682){if(!rep[p])rep[p]={m:null,d:-1e9,co:0};rep[p].tri=t682;}}   /* liste n° 682 */
+    }return rep;}
   function _jugeOrtho(text,flags){if(!_JG.m||!_JG.cache.size)return;var par={__proto__:null};flags.forEach(function(f){if(typeof f.i==='number'&&!f.juge&&(f.name==='orthographe'||f.name==='mot inconnu')&&f.tier==='vigilance'&&(f.span||1)<2)par[f.i]=f;/* liste n° 383 : le juge relit aussi « mot inconnu » (juge d'avant seul : 85 suggestions devenues justes, 0 perdue, 0 marque de plus sur 28 772 textes) */});
     _jgTranches(text,flags).forEach(function(tr){var r=tr.cleO&&_JG.cache.get(tr.cleO);if(!r)return;for(var p=tr.de;p<tr.a&&p<tr.t.length;p++){var x=r[p],f=par[tr.t[p].k];if(!x||!f||x.d<=_JG.TO)continue;if(x.co&&f.conj)continue;   /* liste n° 661 : « nous lireront » → lirons reste, la cohorte proposait « livreront » */
       var s0=f.sugg0||f.sugg;if((spF(_jgLow(String(s0)))||0)>=_JG.FO)continue;var a0=deacc(_jgLow(String(s0))),b0=deacc(_jgLow(String(x.m)));if(/(ants?|ents?)$/.test(a0)&&/(ants?|ents?)$/.test(b0)&&a0.replace(/(ants?|ents?)$/,'')===b0.replace(/(ants?|ents?)$/,''))continue;   // -ant(s) / -ent : adjectif ou verbe, c'est la grammaire qui tranche
       var mm=String(x.m),lm=_jgLow(mm),fm=spF(lm)||0;if(deacc(lm)===lm&&fm<=10){var o=spD(lm)||[],bm=null,bf=-1;o.forEach(function(c){var fc=spF(c)||0;if(c!==lm&&fc>bf){bf=fc;bm=c;}});if(bm&&bf>=50*Math.max(fm,0.01))mm=bm;}   // liste n° 369 : candidat du juge = forme NUE (sans accent, ≤ 10/M) dont la sœur accentuée est ≥ 50 fois plus fréquente (« repondez » → répondez) ; « remporte » / « remporté » sont deux mots, on n'y touche pas
-      f.sugg0=s0;f.sugg=ckeepcase(f.word,mm);f.jugeOrtho=1;f.marge=x.d;}});}
+      f.sugg0=s0;f.sugg=ckeepcase(f.word,mm);f.jugeOrtho=1;f.marge=x.d;}});
+    /* ⭐ liste n° 682 (idée de Rem : le second modèle ne prend le relais que là où le correcteur doute) — la proposition d'une marque orange
+       « orthographe » ou « mot inconnu » est remplacée quand les réseaux du second modèle s'accordent sur un autre mot avec une avance
+       de plus de _JG.TT. Jamais sur une correction rouge (la marque doit être orange), jamais de marque en plus. */
+    if(_JG.m.trier)_jgTranches(text,flags).forEach(function(tr){var r=tr.cleO&&_JG.cache.get(tr.cleO);if(!r)return;for(var p=tr.de;p<tr.a&&p<tr.t.length;p++){var x=r[p],f=par[tr.t[p].k];if(!x||!x.tri||!f)continue;
+      var y=x.tri[_jgLow(String(f.sugg))];if(!y||!(y.d>_JG.TT))continue;if(!f.sugg0)f.sugg0=f.sugg;f.sugg=ckeepcase(f.word,y.m);f.trieur=1;f.marge=y.d;}});}
   function _jgGarde(cache,cle,r){if(cache.size>3000){var it=cache.keys(),n=0;while(n<1500){var e=it.next();if(e.done)break;cache.delete(e.value);n++;}}cache.set(cle,r);}   // liste n° 349 : la plus ancienne moitié seulement — tout vider d'un coup perdait parfois un calcul du texte en cours
   function _jgManque(t){return !_JG.cache.has(t.cle)||(t.cleA&&!_JG.cache.has(t.cleA))||(t.cleO&&!_JG.cache.has(t.cleO));}
   function _jgCalcule(t){if(!_JG.cache.has(t.cle))_jgGarde(_JG.cache,t.cle,_jgPasse(t));if(t.cleA&&!_JG.cache.has(t.cleA))_jgGarde(_JG.cache,t.cleA,_jgArb(t));if(t.cleO&&!_JG.cache.has(t.cleO))_jgGarde(_JG.cache,t.cleO,_jgOrtho(t));}
