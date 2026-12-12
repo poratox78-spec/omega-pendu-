@@ -266,6 +266,21 @@ const { trouverChrome, servir, attendre, lirePortDevTools, connecter, onglet } =
       if (!ok) echecs.push('panneau latéral RÉEL : « ' + c.txt + ' » devait devenir ' + JSON.stringify(c.attendu) + ' au clic, eu ' + JSON.stringify(got.valeur) + ' (' + c.pourquoi + ')');
     });
 
+    /* ⑤ter liste n° 683 (voulu par Rem) : PLUSIEURS PROPOSITIONS pour une marque orange, dans le panneau. Phrase inventée : sous la
+       proposition de « roje », « Ou peut-être : » montre un autre mot avec son bouton d'écoute ; un clic sur ce mot le met dans la zone.
+       Le juge se charge en différé : on attend la liste, pas un délai. */
+    const r683 = await pp.envoyer('Runtime.evaluate', { awaitPromise: true, returnByValue: true, timeout: 120000,
+      expression: '(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms));'
+        + ' const until = async (f, ms) => { const t0 = Date.now(); for (;;) { let v = null; try { v = f(); } catch (e) {} if (v) return v; if (Date.now() - t0 > ms) return null; await w(150); } };'
+        + ' const ta = document.getElementById("omdys-ta"); ta.focus(); ta.value = "Ma copine ma prété son vélo roje."; ta.dispatchEvent(new Event("input", { bubbles: true }));'
+        + ' const b = await until(() => document.querySelector("#omdys-corr .item.tvig .altl .alt"), 90000); if (!b) return { fatal: "aucune autre proposition affichée" };'
+        + ' const mot = b.textContent, ecoute = !!b.parentNode.querySelector(".altt"); b.click(); await w(400);'
+        + ' return { mot, ecoute, valeur: ta.value }; })()' });
+    if (r683.exceptionDetails) throw new Error('panneau, propositions : ' + ((r683.exceptionDetails.exception || {}).description || 'exception'));
+    { const v = (r683.result && r683.result.value) || {}, ok = !v.fatal && v.ecoute && v.valeur === 'Ma copine ma prété son vélo ' + v.mot + '.';
+      log('  ' + (ok ? '✓' : '✗') + ' [panneau ] plusieurs propositions pour une marque orange : clic sur « ' + v.mot + ' » → ' + JSON.stringify(v.valeur));
+      if (!ok) echecs.push('panneau latéral RÉEL, liste n° 683 : ' + (v.fatal || 'le clic sur l\'autre proposition (« ' + v.mot + ' », écoute ' + v.ecoute + ') devait la mettre dans la zone, eu ' + JSON.stringify(v.valeur))); }
+
     /* ⑤bis LA COPIE DU PANNEAU applique les corrections SÛRES ancrées caractère (14/09/2026, lot 2 des textes explicatifs).
        « espace avant la ponctuation », « espace double », « espace après la virgule » (palier auto) n'ont pas d'indice de mot :
        `corrige()` les sautait — l'item disait « ✓ appliqué à la copie », la copie et « tout corriger » gardaient la faute. */

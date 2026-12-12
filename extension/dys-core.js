@@ -8533,7 +8533,7 @@ function spellUnknown(tok,atStart,T,idx){
      3 Mo, JavaScript pur (aucun GPU, aucune bibliothèque), une passe par phrase ; le texte ne sort jamais de la machine. Entraîné sur du français
      public fauté au hasard (dictee/juge_train.py) ; le corpus dys privé ne sert qu'à le mesurer. Modèle ≠ poids : réentraîner = changer le .bin.
      Le calcul est ASYNCHRONE (jugeAnalyse, tranche par tranche, puis re-rendu) ; diagnoseAll ne lit que le cache, donc sans modèle chargé rien ne change. */
-  var _JG={m:null,cache:new Map(),TT:3,TO:8,FO:500,TAU:4,TV:0.85,TP:0.7,TQ:0.6,TA:4,TAIT:{'accord pluriel à vérifier':1,'genre déterminant':1,'accord sujet-verbe à vérifier':1,'accord du verbe au sujet nominal à vérifier':1,'accord verbe à vérifier':1,'nombre du déterminant à vérifier':1,'accord participe':1,'accord participe à vérifier':1,'accord adjectif à vérifier':1,'accord genre à vérifier':1}};
+  var _JG={m:null,cache:new Map(),TT:3,TB:3,TO:8,FO:500,TAU:4,TV:0.85,TP:0.7,TQ:0.6,TA:4,TAIT:{'accord pluriel à vérifier':1,'genre déterminant':1,'accord sujet-verbe à vérifier':1,'accord du verbe au sujet nominal à vérifier':1,'accord verbe à vérifier':1,'nombre du déterminant à vérifier':1,'accord participe':1,'accord participe à vérifier':1,'accord adjectif à vérifier':1,'accord genre à vérifier':1}};
   function _jgMoteur(buf){
     var u8=new Uint8Array(buf.buffer||buf,buf.byteOffset||0,buf.byteLength),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);
     var hl=dv.getUint32(4,true),H=JSON.parse(new TextDecoder().decode(u8.subarray(8,8+hl))),o=8+hl,P={__proto__:null},cfg=H.cfg;
@@ -8675,8 +8675,10 @@ function spellUnknown(tok,atStart,T,idx){
     var pkn=phonKey(nu),f0=deacc(nu).charAt(0),cs=c.map(function(y,q){var b=y.m.split("'").pop();return {m:y.m,tr:y.tr,pk:phonKey(b)===pkn?1:0,f1:deacc(b).charAt(0)===f0?1:0,dl:b.length-nu.length,nj:q<nj?1:0};});
     var sc=_JG.m.noter(L.h,p,w,[{m:w,tr:[1,1,0,1,_jgFq(w),1]}].concat(c));
     props.forEach(function(sp){if(!sp||(out&&out[sp]!==undefined))return;var ip=-1,q;for(q=0;q<c.length;q++)if(_jgLow(c[q].m)===sp){ip=q;break;}if(ip<0)return;
-      var R=_JG.m.trier(L.h,p,w,cs,sc,ip),top=-1,d=0,k;for(k=0;k<R.length;k++){var S=R[k],bi=0;for(q=1;q<S.length;q++)if(S[q]>S[bi])bi=q;if(top<0)top=bi;else if(top!==bi)return;d+=S[bi]-S[ip];}
-      if(top!==ip&&!_GROS682[deacc(c[top].m.split("'").pop())]){out=out||{__proto__:null};out[sp]={m:c[top].m,d:d/R.length};}});
+      var R=_JG.m.trier(L.h,p,w,cs,sc,ip),top=-1,d=0,k,acc=true,M=[];for(q=0;q<c.length;q++)M.push(0);for(k=0;k<R.length;k++){var S=R[k],bi=0;for(q=0;q<S.length;q++){M[q]+=S[q]/R.length;if(S[q]>S[bi])bi=q;}if(top<0)top=bi;else if(top!==bi)acc=false;d+=S[bi]-S[ip];}
+      /* liste n° 683 : le classement moyen des réseaux donne les autres propositions à montrer (les mieux notées, à _JG.TB au plus de la première) */
+      var o683=c.map(function(y,q2){return q2;}).sort(function(a,b){return M[b]-M[a];}),al=[];for(q=0;q<o683.length&&al.length<4;q++){var i683=o683[q];if(M[o683[0]]-M[i683]>_JG.TB)break;if(!_GROS682[deacc(c[i683].m.split("'").pop())])al.push(c[i683].m);}
+      out=out||{__proto__:null};out[sp]={m:(acc&&top!==ip&&!_GROS682[deacc(c[top].m.split("'").pop())])?c[top].m:null,d:d/R.length,al:al};});
     return out;}
   function _jgCands(w){var c=_JGM.get(w);if(c)return c;var mm=/^([a-zà-ÿ]{1,3}')(.+)$/.exec(w),pre=mm?mm[1]:'',nu=mm?mm[2]:w,S=new Map();
     var aj=function(x){if(x!==nu&&!S.has(x)){var f=spF(x);if(f>=0.001)S.set(x,f);}},fi=nu.length>=2?_jgFins(nu):[],de=deacc(nu),gd=function(x){if(x!==nu&&!S.has(x)){var f=spF(x);if(f>=0.001)S.set(x,1e6+f);}};   // gd : le top 16 ne les coupe pas
@@ -8724,7 +8726,9 @@ function spellUnknown(tok,atStart,T,idx){
        « orthographe » ou « mot inconnu » est remplacée quand les réseaux du second modèle s'accordent sur un autre mot avec une avance
        de plus de _JG.TT. Jamais sur une correction rouge (la marque doit être orange), jamais de marque en plus. */
     if(_JG.m.trier)_jgTranches(text,flags).forEach(function(tr){var r=tr.cleO&&_JG.cache.get(tr.cleO);if(!r)return;for(var p=tr.de;p<tr.a&&p<tr.t.length;p++){var x=r[p],f=par[tr.t[p].k];if(!x||!x.tri||!f)continue;
-      var y=x.tri[_jgLow(String(f.sugg))];if(!y||!(y.d>_JG.TT))continue;if(!f.sugg0)f.sugg0=f.sugg;f.sugg=ckeepcase(f.word,y.m);f.trieur=1;f.marge=y.d;}});}
+      var y=x.tri[_jgLow(String(f.sugg))],av683=null;if(!y)continue;if(y.m&&y.d>_JG.TT){av683=f.sugg;if(!f.sugg0)f.sugg0=f.sugg;f.sugg=ckeepcase(f.word,y.m);f.trieur=1;f.marge=y.d;}
+      /* ⭐ liste n° 683 (voulu par Rem : plusieurs propositions pour une marque orange) — f.alts : deux autres mots au plus, dans l'ordre du second modèle ; la première proposition ne change pas. */
+      var fin683=_jgLow(String(f.sugg)),a683=[];if(av683&&_jgLow(String(av683))!==fin683)a683.push(av683);/* la proposition que le relais a remplacée reste à l'écran, en deuxième */(y.al||[]).forEach(function(m){if(a683.length<2&&_jgLow(m)!==fin683&&!a683.some(function(z){return _jgLow(String(z))===_jgLow(m);}))a683.push(ckeepcase(f.word,m));});if(a683.length)f.alts=a683;}});}
   function _jgGarde(cache,cle,r){if(cache.size>3000){var it=cache.keys(),n=0;while(n<1500){var e=it.next();if(e.done)break;cache.delete(e.value);n++;}}cache.set(cle,r);}   // liste n° 349 : la plus ancienne moitié seulement — tout vider d'un coup perdait parfois un calcul du texte en cours
   function _jgManque(t){return !_JG.cache.has(t.cle)||(t.cleA&&!_JG.cache.has(t.cleA))||(t.cleO&&!_JG.cache.has(t.cleO));}
   function _jgCalcule(t){if(!_JG.cache.has(t.cle))_jgGarde(_JG.cache,t.cle,_jgPasse(t));if(t.cleA&&!_JG.cache.has(t.cleA))_jgGarde(_JG.cache,t.cleA,_jgArb(t));if(t.cleO&&!_JG.cache.has(t.cleO))_jgGarde(_JG.cache,t.cleO,_jgOrtho(t));}

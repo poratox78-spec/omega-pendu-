@@ -28,6 +28,15 @@
 .omdys-why:hover{ opacity:1; }
 .omdys-tts{ border:0; background:none; cursor:pointer; font-size:.95em; padding:0 2px; opacity:.7; vertical-align:middle; }
 .omdys-tts:hover{ opacity:1; }
+.omdys-alts{ display:flex; flex-direction:column; gap:3px; margin:4px 0 2px; }      /* liste n° 683 : plusieurs propositions pour une marque orange */
+.omdys-altl{ display:flex; align-items:center; gap:6px; }
+.omdys-altn{ font-size:.8em; opacity:.7; min-width:10px; }
+.omdys-altb{ font:inherit; cursor:pointer; border:1px solid #e0b060; border-radius:6px; background:#fff; color:#222; padding:1px 8px; }
+.omdys-altb:hover{ background:#ffedc9; }
+.omdys-altt{ border:0; background:none; cursor:pointer; font-size:.95em; padding:0 2px; opacity:.7; }
+.omdys-altt:hover{ opacity:1; }
+.omdys-dark .omdys-altb{ background:rgba(255,255,255,.08); color:inherit; border-color:rgba(232,146,12,.6); }
+.omdys-dark .omdys-altb:hover{ background:rgba(232,146,12,.32); }
 .omdys-astuce{ margin-top:4px; padding:4px 7px; background:#eef5fb; border-left:3px solid #2a6f97; border-radius:4px; font-size:.9em; color:#22303c; line-height:1.4; }
 .omdys-dark .omdys-astuce{ background:rgba(90,162,230,.16); color:#cfe0f0; }
 .omdys-remed{ margin-top:4px; padding:5px 7px; border-left:4px solid #b8860b; background:#fdf6e3; border-radius:4px; font-size:.92em; }

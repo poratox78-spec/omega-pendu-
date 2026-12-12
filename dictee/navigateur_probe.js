@@ -751,6 +751,34 @@ async function main() {
           c.txt.padEnd(38) + (got.applique.length ? '→ ' + got.applique.join(' · ') : '(rien)'));
     });
     if (muets) log('  ✓ FP=0 PRODUIT : ' + muets + ' phrases CORRECTES traversées sans une seule correction appliquée');
+    /* ── liste n° 683 (voulu par Rem) : PLUSIEURS PROPOSITIONS pour une marque orange, en liste, chacune avec son bouton d'écoute.
+       Phrase inventée : la carte de « roje » doit montrer deux mots ou plus, « rouge » en premier ; un clic sur le DEUXIÈME le met
+       dans le texte corrigé ; la zone de saisie ne change pas. Le juge (3,6 Mo) se charge en différé : on attend la liste, pas un délai. */
+    const r683 = await sess.envoyer('Runtime.evaluate', { expression: `(async () => {
+      const attendre = (ms) => new Promise(r => setTimeout(r, ms));
+      const zone = document.getElementById('vdc-in'); if (!zone) return { fatal: 'zone de saisie absente' };
+      const txt = 'Ma copine ma prété son vélo roje.'; zone.textContent = txt; zone.dispatchEvent(new InputEvent('input', { bubbles: true }));
+      let mots = [], c = null;
+      for (let t = 0; t < 240 && mots.length < 2; t++) { await attendre(250);
+        const sp = [...zone.querySelectorAll('[data-key]')].find(e => e.textContent === 'roje'); if (!sp) continue;
+        sp.dispatchEvent(new MouseEvent('click', { bubbles: true })); await attendre(120);
+        c = document.getElementById('vdc-cardpop'); mots = c && c.style.display === 'block' ? [...c.querySelectorAll('.vcalt')].map(b => b.textContent) : []; }
+      if (mots.length < 2) return { fatal: 'la carte de « roje » ne montre pas de liste de propositions', mots };
+      const ecoute = c.querySelectorAll('.vcals').length, second = mots[1];
+      c.querySelectorAll('.vcalt')[1].click(); await attendre(900);
+      const rz = document.getElementById('vdc-result');
+      return { mots, ecoute, second, corrige: rz ? rz.textContent.trim() : null, saisie: zone.textContent };
+    })()`, awaitPromise: true, returnByValue: true, timeout: 120000 });
+    if (r683.exceptionDetails) throw new Error('propositions : ' + (r683.exceptionDetails.exception || {}).description);
+    { const v = r683.result.value || {};
+      if (v.fatal) echecs.push('liste n° 683 : ' + v.fatal + ' ' + JSON.stringify(v.mots || []));
+      else {
+        if (v.mots[0] !== 'rouge') echecs.push('liste n° 683 : la première proposition de « roje » doit rester « rouge », eu ' + JSON.stringify(v.mots));
+        if (v.mots.length > 3 || v.ecoute !== v.mots.length) echecs.push('liste n° 683 : trois propositions au plus, chacune avec son bouton d\'écoute (mots ' + v.mots.length + ', boutons ' + v.ecoute + ')');
+        if (!v.corrige || v.corrige.indexOf('vélo ' + v.second) < 0) echecs.push('liste n° 683 : un clic sur la deuxième proposition (« ' + v.second + ' ») doit la mettre dans le texte corrigé, eu ' + JSON.stringify(v.corrige));
+        if (v.saisie !== 'Ma copine ma prété son vélo roje.') echecs.push('liste n° 683 : la zone de saisie ne doit pas changer, eu ' + JSON.stringify(v.saisie));
+        log('  ' + (v.mots[0] === 'rouge' && v.corrige && v.corrige.indexOf('vélo ' + v.second) >= 0 ? '✓' : '✗') + ' plusieurs propositions pour une marque orange : ' + v.mots.join(' · ') + ' ; clic sur la deuxième → texte corrigé');
+      } }
     /* ── DICTÉE : répétition espacée (chantier ③) — une vraie boucle dans le DOM.
        On répond FAUX à une dictée réelle : les mots substitués doivent entrer en boîte 1 (vdd_srs,
        échéance FUTURE), l'encart 🔁 doit apparaître dans le feedback, et le chip #vdd-srs se peupler. */

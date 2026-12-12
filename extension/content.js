@@ -359,7 +359,8 @@
         var vigT = f.tier === 'vigilance';                        // orange pointillé = À VÉRIFIER (hors FP=0 : clic individuel possible, JAMAIS dans « tout corriger »)
         var orth = /orthographe|[ée]lision/.test(f.name || '');   // bleu = orthographe (non-mot/accent) ; rouge = grammaire
         var devine = vigT && f.name === 'mot inconnu' && f.sugg && f.sugg !== f.word;   // suggestion DEVINÉE (voie '' S6/S4, 04/09/2026) : libellé INTERROGATIF — mitigation nom propre (« municipio » → peut-être « municipaux » ?), idiome du titre app (« peut-être « X » ? »)
-        h += '<div class="omdys-item' + (vigT ? ' omdys-tvig' : (orth ? ' omdys-orth' : '')) + '" data-k="' + k + '">« ' + esc(f.word) + ' » → ' + (devine ? 'peut-être <b>« ' + esc(f.sugg) + ' »</b> ?' : '<b>« ' + esc(f.sugg) + ' »</b>')
+        var choix = (vigT && f.alts && f.alts.length) ? [f.sugg].concat(f.alts) : null;   // liste n° 683 : plusieurs propositions pour une marque orange, en liste, chacune avec son bouton d'écoute ; la première reste celle d'avant
+        h += '<div class="omdys-item' + (vigT ? ' omdys-tvig' : (orth ? ' omdys-orth' : '')) + '" data-k="' + k + '">« ' + esc(f.word) + ' » → ' + (choix ? 'peut-être :<div class="omdys-alts">' + choix.map(function (w, q) { return '<div class="omdys-altl"><span class="omdys-altn">' + (q + 1) + '</span><button class="omdys-altb" data-k="' + k + '" data-a="' + q + '" type="button" title="mettre ce mot">' + (q ? '' : '<b>') + '« ' + esc(w) + ' »' + (q ? '' : '</b>') + '</button><button class="omdys-altt" data-k="' + k + '" data-a="' + q + '" type="button" title="écouter ce mot" aria-label="écouter ' + esc(w) + '">🔊</button></div>'; }).join('') + '</div>' : (devine ? 'peut-être <b>« ' + esc(f.sugg) + ' »</b> ?' : '<b>« ' + esc(f.sugg) + ' »</b>'))
           + ' <span class="omdys-fam">[' + esc(f.name) + (f.tier === 'auto' ? ' · sûr' : (vigT ? ' · à vérifier' : '')) + ']</span>'
           + (f.hint ? '<button class="omdys-why" data-k="' + k + '" type="button" title="pourquoi ?">💡</button>' : '')
           + ((DC.udMot && DC.udMot(f)) ? '<button class="omdys-ud" data-k="' + k + '" type="button" title="Ce mot est correct (prénom, lieu, jargon) : ne plus le signaler">📗</button>' : '')   // ⭐ 01/10/2026 : le 📗 là où le dictionnaire fait taire le signalement (dys-core udMot) — les « mot inconnu » l'ont enfin, les élisions ne l'ont plus
@@ -391,8 +392,14 @@
     var undb = b.querySelector('.omdys-undo'); if (undb) undb.onclick = function () { undoAll(); };   // filet de sécurité tout-corriger   // « tout corriger » = UNIQUEMENT le FP=0 (auto+flag) ; la vigilance reste au clic individuel explicite (audit 07/2026)
     var items = b.querySelectorAll('.omdys-item');
     for (var z = 0; z < items.length; z++) (function (node) {
-      node.onclick = function (ev) { if (ev.target.closest('.omdys-why') || ev.target.closest('.omdys-astuce') || ev.target.closest('.omdys-ud')) return; applyOne(el, dg.flags[+node.getAttribute('data-k')]); };   // clic sur 💡/astuce n'APPLIQUE pas (non invasif)
+      node.onclick = function (ev) { if (ev.target.closest('.omdys-why') || ev.target.closest('.omdys-astuce') || ev.target.closest('.omdys-ud') || ev.target.closest('.omdys-alts')) return; applyOne(el, dg.flags[+node.getAttribute('data-k')]); };   // clic sur 💡/astuce n'APPLIQUE pas (non invasif)
     })(items[z]);
+    var altb = b.querySelectorAll('.omdys-altb, .omdys-altt');
+    for (var aq = 0; aq < altb.length; aq++) (function (btn) {   // liste n° 683 : un clic sur un mot de la liste met CE mot ; 🔊 le lit seul, sans rien appliquer
+      btn.onclick = function (ev) { ev.stopPropagation(); var fl = dg.flags[+btn.getAttribute('data-k')]; if (!fl) return; var q = +btn.getAttribute('data-a'), w = q ? (fl.alts || [])[q - 1] : fl.sugg; if (!w) return;
+        if (btn.className === 'omdys-altt') { try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(w)); u.lang = 'fr-FR'; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {} return; }
+        var f2 = {}; for (var kk in fl) f2[kk] = fl[kk]; f2.sugg = w; applyOne(el, f2); };
+    })(altb[aq]);
     var uds = b.querySelectorAll('.omdys-ud');
     for (var uq = 0; uq < uds.length; uq++) (function (btn) {   // 📗 = « c'est un mot » : ajoute au dictionnaire utilisateur, ne corrige PAS
       btn.onclick = function (ev) { ev.stopPropagation(); var fl = dg.flags[+btn.getAttribute('data-k')], m = (fl && DC.udMot) ? DC.udMot(fl) : null;
