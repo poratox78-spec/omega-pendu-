@@ -477,6 +477,7 @@
       var txt = '<div class="itxt"><div class="paire">' + (f.word ? '<span class="de">' + esc(f.word) + '</span><span class="vsr"> → </span>' + ICO.fleche : '<span class="de">ajouter</span> ') + '<span class="vers">' + esc(f.word ? f.sugg : f.sugg.trim()) + '</span></div>'
         + ' <div class="fam">' + esc(FAM_SIMPLE[f.name] || f.name) + (off ? ' · annulé' : '') + '</div></div>';
       var ast = f.hint ? '<div class="astuce" data-k="' + k + '" hidden>' + esc(f.hint) + '</div>' : '';
+      if (vig && f.alts && f.alts.length) ast = '<div class="alts"><div class="fam">Ou peut-être :</div>' + f.alts.map(function (w, q) { return '<div class="altl"><button class="bt alt" data-k="' + k + '" data-a="' + q + '" type="button" title="Mettre ce mot">' + esc(w) + '</button> <button class="bt car altt" data-k="' + k + '" data-a="' + q + '" type="button" title="Écouter ce mot" aria-label="Écouter ' + esc(w) + '">' + ICO.son + '</button></div>'; }).join('') + '</div>' + ast;   // liste n° 683 : les autres propositions d'une marque orange, en liste, chacune avec son bouton d'écoute
       var tts = '<button class="bt car tts" data-k="' + k + '" type="button" title="Écouter" aria-label="Écouter">' + ICO.son + '</button>';
       if (vig) {
         nVig++;
@@ -504,6 +505,10 @@
         if (f.tier === 'vigilance') { applyFlag(f); return; }                 // ORANGE : au clic, dans la zone (inchangé)
         var key = _fk(f); if (_ign[key]) delete _ign[key]; else _ign[key] = true; runNow(); };   // ROUGE : bascule appliqué/annulé dans la copie
     })(acts[z]);
+    var alts = corr.querySelectorAll('.alt, .altt');
+    for (var a2 = 0; a2 < alts.length; a2++) (function (b) { b.onclick = function (e) { e.stopPropagation(); var f = flags[+b.getAttribute('data-k')], w = f && (f.alts || [])[+b.getAttribute('data-a')]; if (!w) return;
+      if (/\baltt\b/.test(b.className)) { speak(String(w)); return; }
+      var f2 = {}; for (var kk in f) f2[kk] = f[kk]; f2.sugg = w; applyFlag(f2); }; })(alts[a2]);
     var whys = corr.querySelectorAll('.why');
     for (var w = 0; w < whys.length; w++) (function (b) { b.onclick = function (e) { e.stopPropagation(); var a = corr.querySelector('.astuce[data-k="' + b.getAttribute('data-k') + '"]'); if (a) a.hidden = !a.hidden; }; })(whys[w]);
     var tts = corr.querySelectorAll('.tts');
