@@ -392,15 +392,28 @@ def f_lettre_manque_v2(w, rng, lex, reel=None):
     cands = []
     for i in range(n):
         if i > 0 and w[i] == w[i - 1]:
-            poids = nat[u'double']
+            poids = nat[u'double'] * (V23[u'manque_double'] if _V23 else 1.0)
         elif i == n - 1:
-            poids = nat[u'finale']
+            poids = nat[u'finale'] * (V23[u'manque_finale'] if _V23 else 1.0)
+            if _V23 and _s_fixe(w, lex):
+                poids *= V23[u'manque_s_fixe']
         elif w[i] == u'h' and i > 0:
             poids = nat[u'h'] * 4.0
         else:
             poids = (nat[u'voyelle'] if w[i] in VOY else nat[u'consonne']) * _poids_position(i, n, TIERS_MANQUE) / 40.0
+            if _V23:
+                poids *= V23[u'manque_voyelle'] if (w[i] in VOY and w[i] != u'e') else V23[u'manque_consonne'] if w[i] not in VOY else 1.0
         cands.append((w[:i] + w[i + 1:], poids))
-    return _tire_par_son(w, cands, rng, _SON[u'manque'], lex, reel)
+    out = _tire_par_son(w, cands, rng, _SON[u'manque'], lex, reel)
+    if _V23 and out and reel is not True and len(out) >= 5 and not _V23_SUITE and rng.random() < V23[u'manque_deux']:
+        _V23_SUITE.append(1)                                   # une deuxième lettre tombe (version 2.3), sans troisième
+        try:
+            encore = f_lettre_manque_v2(out, rng, lex, None)
+        finally:
+            del _V23_SUITE[:]
+        if encore and encore != w:
+            out = encore
+    return out
 
 
 def f_lettre_trop_v2(w, rng, lex, reel=None):
@@ -426,6 +439,49 @@ _ALPHABET = u'abcdefghijklmnopqrstuvwxyz'
 # Part des fautes qui donnent un VRAI mot, par classe (72 productions dys lourdes) : une lettre changée 59 %, une lettre en trop 52 %,
 # une lettre manquante 41 % ; la première version 2 en donnait 16, 18 et 28 %.
 REEL_V2 = {u'manque': 0.15, u'change': 0.25, u'trop': 0.20}          # version 2.1 : le reste des vrais mots vient de la brique des homophones
+REEL_V22 = dict(REEL_V2)
+# ⭐ VERSION 2.3 (liste n° 681), profil « dys_lourd » seulement. Relevé sur les fautes qui donnent un mot HORS lexique de 4 lettres et
+# plus (654 dans les 72 productions ; réel / version 2.2) : la dernière lettre absente 28 % / 14 %, une consonne double écrite simple
+# 17 % / 3 %, deux lettres absentes ou plus 20 % / 6 %, une lettre changée sans autre faute 14 % / 24 %, un accent faux EN PLUS d'une
+# faute de lettre 23 % / 5 %, même son 37 % / 30 %. Ces réglages sont des poids de tirage, posés pour retomber sur ce relevé
+# (banc : comptes seulement).
+V23 = {u'manque_finale': 5.0, u'manque_double': 4.0, u'manque_consonne': 2.5, u'manque_voyelle': 0.3, u'manque_deux': 0.5,
+       u'manque_s_fixe': 8.0, u'mot_s_fixe': 4.0, u'mot_double': 8.0,
+       u'change_consonne': 0.85, u'change_finale': 0.05, u'change_voyelle': 0.2, u'terminaison_reel': 0.9,
+       u'autre_ops': ((u'del', 88), (u'sub', 6), (u'ins', 8)), u'autre_finale': 6.0, u'autre_double': 6.0, u'autre_consonne': 2.0,
+       u'autre_nb': ((2, 20), (3, 30), (4, 27), (5, 23)), u'autre_son': (75, 45, 8),
+       u'autre_modes': ((u'son', 60), (u'son+1', 28), (u'lettres', 12)),
+       u'son': {u'manque': (72, 18, 10), u'change': (72, 18, 10), u'trop': (45, 35, 20)},
+       u'accent_moins': {u'f_lettre_manque_v2': 1.0, u'f_lettre_change_v2': 1.0, u'f_lettre_trop_v2': 1.0, u'f_autre_v2': 0.5},
+       u'accent_plus': {u'f_autre_v2': 0.5},
+       u'reel': {u'manque': 0.15, u'change': 0.75, u'trop': 0.2}}
+_V23 = False
+_V23_SUITE = []
+_DOUBLE_23 = re.compile(u'([bcdfglmnprst])\\1')
+
+
+def _s_fixe(w, lex):
+    u"""Le « s » ou le « x » final appartient au mot (un mot invariable : pas une marque de pluriel) — le réel l'oublie plus souvent que le généré."""
+    return bool(lex) and len(w) >= 4 and w[-1] in u'sx' and w[:-1] not in lex and w in lex
+
+_SANS_ACCENT_23 = {u'é': u'e', u'è': u'e', u'ê': u'e', u'ë': u'e', u'à': u'a', u'â': u'a', u'î': u'i', u'ï': u'i', u'ô': u'o', u'û': u'u', u'ù': u'u', u'ç': u'c'}
+
+
+def _accent_compagnon(f, rng, brique):
+    u"""Version 2.3 : une faute de lettre vient souvent avec un accent faux sur le même mot — oublié (« e » pour « é »), ou posé à tort
+    dans une faute multiple."""
+    ou = [i for i, c in enumerate(f) if c in _SANS_ACCENT_23]
+    if ou and rng.random() < V23[u'accent_moins'].get(brique, 0.0):
+        i = rng.choice(ou)
+        return f[:i] + _SANS_ACCENT_23[f[i]] + f[i + 1:]
+    if rng.random() < V23[u'accent_plus'].get(brique, 0.0):
+        ou = [i for i, c in enumerate(f[:-1]) if c == u'e' and i > 0]
+        if ou:
+            i = rng.choice(ou)
+            return f[:i] + u'é' + f[i + 1:]
+    return f
+
+
 _CLASSE_V2 = {u'f_lettre_manque_v2': u'manque', u'f_lettre_change_v2': u'change', u'f_lettre_trop_v2': u'trop'}
 # LE SENS DE L'ACCORD : dans le réel la marque est OUBLIÉE 86 fois sur 100 (« les voiture »), ajoutée 14 fois. La version 1 l'ajoute
 # 66 fois sur 100 — et une marque en trop sur un mot isolé est invisible pour un correcteur, d'où des « ratés » qui n'existent pas.
@@ -477,8 +533,16 @@ def f_lettre_change_v2(w, rng, lex, reel=None):
         if i == n - 1:
             connu.update(dict(CONF_FIN_V2.get(c, ())))
         pos = _poids_position(i, n, TIERS_CHANGE)
+        if _V23:
+            pos *= V23[u'change_finale'] if i == n - 1 else (V23[u'change_voyelle'] if c in VOY else 1.0)
         for autre, poids in connu.items():                   # les confusions OBSERVÉES seulement : l'alphabet entier donnait « maisoh »
             cands.append((w[:i] + autre + w[i + 1:], poids * pos))
+    if _V23 and reel is not True:                             # version 2.3 : hors vrai mot, la consonne du milieu d'abord (c/s, m/n)
+        milieu = [(f, q) for f, q in cands if any(a != b and a not in VOY for a, b in zip(w[:-1], f[:-1]))]
+        if milieu and rng.random() < V23[u'change_consonne']:
+            out = _tire_par_son(w, milieu, rng, _SON[u'change'], lex, reel)
+            if out:
+                return out
     return _tire_par_son(w, cands, rng, _SON[u'change'], lex, reel)
 
 
@@ -572,7 +636,12 @@ def _terminaison_cands(w):
 
 def f_terminaison_v2(w, rng, lex):
     u"""Terminaison de verbe, version 2.1 : la finale écrite suit les confusions relevées (-é / -er d'abord), sur un verbe."""
-    return _pondere(rng, _terminaison_cands(w))
+    cands = _terminaison_cands(w)
+    if _V23 and lex:                                          # version 2.3 : une terminaison fausse donne presque toujours une autre forme du verbe
+        vrais = [c for c in cands if c[0] in lex]
+        if vrais and rng.random() < V23[u'terminaison_reel']:
+            cands = vrais
+    return _pondere(rng, cands)
 
 
 def _poids_terminaison(w):
@@ -629,11 +698,16 @@ def _autre_une(f, rng):
     n = len(f)
     if n < 2:
         return None, 0
-    nat = _pondere(rng, list(AUTRE_OPS_V2))
+    nat = _pondere(rng, list(V23[u'autre_ops'] if _V23 else AUTRE_OPS_V2))
     tiers = AUTRE_TIERS_V2[nat]
     pos = lambda i: (tiers[0] if i < n / 3.0 else tiers[1] if i < 2 * n / 3.0 else tiers[2]) * (AUTRE_P_PREMIERE if i == 0 else 1.0)
     if nat == u'del':
-        i = _pondere(rng, [(i, pos(i)) for i in range(n)])
+        if _V23:
+            i = _pondere(rng, [(i, pos(i) * (V23[u'autre_finale'] if i == n - 1 else 1.0)
+                                * (V23[u'autre_double'] if (i > 0 and f[i] == f[i - 1] and f[i] not in VOY) else 1.0)
+                                * (V23[u'autre_consonne'] if (0 < i < n - 1 and f[i] not in VOY) else 1.0)) for i in range(n)])
+        else:
+            i = _pondere(rng, [(i, pos(i)) for i in range(n)])
         k = 2 if (n >= 5 and i + 1 < n and rng.random() < AUTRE_SUITE_V2) else 1
         return f[:i] + f[i + k:], k
     if nat == u'sub':
@@ -706,9 +780,9 @@ def f_autre_v2(w, rng, lex):
     classe = _CLASSE_GRILLE[0]
     essais = []
     for _ in range(60):
-        nb = _pondere(rng, list(AUTRE_NB_V2))
+        nb = _pondere(rng, list(V23[u'autre_nb'] if _V23 else AUTRE_NB_V2))
         f, faites = w, 0
-        mode = _pondere(rng, list(AUTRE_MODES_V2))
+        mode = _pondere(rng, list(V23[u'autre_modes'] if _V23 else AUTRE_MODES_V2))
         une = rng.randrange(nb) if mode == u'son+1' else -1
         for k in range(nb + 2):
             if faites >= nb:
@@ -718,7 +792,7 @@ def f_autre_v2(w, rng, lex):
                 f, faites = g, faites + q
         if faites >= 2 and f != w and (classe is None or (classe(f, w) or u'autre') == u'autre'):
             essais.append((f, 1.0))
-    return _tire_par_son(w, essais, rng, AUTRE_SON_V2) if essais else None
+    return _tire_par_son(w, essais, rng, V23[u'autre_son'] if _V23 else AUTRE_SON_V2) if essais else None
 
 
 _CLASSE_GRILLE = []
@@ -784,6 +858,15 @@ OUTILS = set(u"le la les un une des de du au aux à a et ou en y il elle ils ell
 #     larges (2 lettres ou 1 son) le contiennent dans 43 % des cas réels, 58 % des cas générés (66 % avec la version 2.1).
 #   Les poids de tirage des profils ont été refaits par correction directe, classe par classe (`colle` et `coupe` tenus à leur
 #   part relevée, que la grille ne compte pas à part). La version 1 ne bouge pas.
+# ⚠️ OÙ EN EST LA VERSION 2.3 (liste n° 681), profil « dys_lourd » seulement, mêmes 72 productions, réel / version 2.3 / version 2.2 :
+#   · forme des fautes qui donnent un mot hors lexique de 4 lettres et plus (somme des écarts, 50 mesures) : — / 200 à 220 / 510
+#   · répartition des classes, écart cumulé    —    / 3 à 7 points / 4 à 5 points
+#   · même son que le mot attendu             40 % / 36 % / 34 %
+#   · le mot fautif est un vrai mot           49 % / 45 % / 44 %
+#   · fautes multiples : son proche           59 % / 56 % / 59 %
+#   · UN SECOND MODÈLE entraîné sur ces fautes (essai de la liste n° 677, textes publics) retrouve le bon mot plus souvent sur les
+#     textes RÉELS qu'entraîné sur la version 2.2 : gagnés 40 à 43 contre 34, cassés 5 à 7 contre 12, sur 730 fautes marquées.
+#   Ce qui manque encore : la consonne changée au milieu du mot, le même son (36 % contre 40 %).
 CIBLE_V2 = {
     u'dys_lourd': {u'autre': 20.9, u'accord : marque finale (e/s/x)': 19.1, u'lettre manquante': 12.4, u'accent seul': 12.3,
                    u'terminaison verbale': 9.8, u'1 lettre changée': 8.1, u'mot oublié': 6.0, u'lettre en trop': 4.5,
@@ -796,9 +879,9 @@ CIBLE_V2 = {
 TAUX_V2 = {u'dys_lourd': 30.6, u'scolaire': 13.5}          # % de mots fautifs mesurés
 PROFILS = {
     u'asei': {u'briques': BRIQUES, u'oublie': MOT_OUBLIE, u'trop': MOT_TROP, u'segmentation': SEGMENTATION, u'apostrophe': 0.0, u'taux': TAUX},
-    u'dys_lourd': {u'briques': [(15.2, f_autre_v2), (24.9, f_accord_v2), (13.4, f_lettre_manque_v2), (12.1, f_accent_v2), (10.7, f_terminaison_v2),
-                               (7.7, f_lettre_change_v2), (2.7, f_lettre_trop_v2), (0.8, f_inversion_v2), (5.5, f_homophone_v2)],
-                   u'oublie': 3.2, u'trop': 1.2, u'segmentation': 0.4, u'apostrophe': 4.7, u'colle': 2.2, u'coupe': 0.6, u'taux': 0.319},
+    u'dys_lourd': {u'briques': [(16.2, f_autre_v2), (25.0, f_accord_v2), (14.5, f_lettre_manque_v2), (12.6, f_accent_v2), (10.1, f_terminaison_v2),
+                               (7.8, f_lettre_change_v2), (2.6, f_lettre_trop_v2), (0.8, f_inversion_v2), (5.5, f_homophone_v2)],
+                   u'oublie': 3.9, u'trop': 1.1, u'segmentation': 0.4, u'apostrophe': 4.8, u'colle': 2.2, u'coupe': 0.6, u'taux': 0.319},   # version 2.3
     u'scolaire': {u'briques': [(50.2, f_accord_v2), (18.1, f_accent_v2), (27.8, f_terminaison_v2), (8.2, f_lettre_manque_v2), (6.2, f_lettre_trop_v2),
                               (4.6, f_autre_v2), (4.0, f_lettre_change_v2), (0.4, f_inversion_v2), (2.0, f_homophone_v2)],
                   u'oublie': 0.5, u'trop': 0.7, u'segmentation': 0.0, u'apostrophe': 0.3, u'taux': 0.149},
@@ -807,10 +890,16 @@ PROFILS = {
 
 def genere(texte, rng, lex, taux=None, profil=None):
     u"""Renvoie (texte fautif, nombre de fautes posées). `profil` : None ou « asei » = version 1 (inchangée) ;
-    « dys_lourd » ou « scolaire » = version 2 (listes n° 670 à 672)."""
+    « dys_lourd » ou « scolaire » = version 2 (listes n° 670 à 672 ; « dys_lourd » en version 2.3, liste n° 681)."""
     prof = PROFILS[profil or u'asei']
-    global _SON
+    global _SON, _V23
     _SON = SON_V2.get(profil or u'asei', SON_V2[u'dys_lourd'])
+    _V23 = (profil == u'dys_lourd')
+    if _V23:
+        _SON = V23[u'son']
+        REEL_V2.update(V23[u'reel'])
+    else:
+        REEL_V2.update(REEL_V22)
     global _TERM
     _TERM = TERMINAISON_V2.get(profil or u'asei', TERMINAISON_V2[u'dys_lourd'])
     if taux is None:
@@ -909,16 +998,26 @@ def genere(texte, rng, lex, taux=None, profil=None):
                         pm = _POIDS_MOT_V2[fn.__name__]
                         pesés = [(i, pm(morceaux[i])) for i in libres]
                         essai = sorted([i for i, q in pesés if q > 0], key=lambda i: -(rng.random() ** (1.0 / pm(morceaux[i]))))[:12]
+                    elif _V23 and fn is f_autre_v2:           # version 2.3 : une consonne double attire la faute multiple
+                        essai = sorted(libres, key=lambda i: -(rng.random() ** (1.0 / (_poids_longueur(morceaux[i])
+                                       * (V23[u'mot_double'] if _DOUBLE_23.search(morceaux[i].lower()) else 1.0)))))[:12]
                     else:
                         essai = sorted(libres, key=lambda i: -(rng.random() ** (1.0 / _poids_longueur(morceaux[i]))))[:12]
                 classe_v2 = _CLASSE_V2.get(fn.__name__)
                 veut = (rng.random() < REEL_V2[classe_v2]) if classe_v2 else None
                 if veut is not None:                          # on cherche plus loin : tous les mots ne permettent pas un vrai mot voisin
-                    essai = sorted(libres, key=lambda i: -(rng.random() ** (1.0 / _poids_longueur(morceaux[i]))))[:40]
+                    if _V23 and classe_v2 == u'manque' and not veut:      # version 2.3 : les mots invariables en « s » d'abord
+                        essai = sorted(libres, key=lambda i: -(rng.random() ** (1.0 / (_poids_longueur(morceaux[i])
+                                       * (V23[u'mot_s_fixe'] if _s_fixe(morceaux[i].lower(), lex) else 1.0)
+                                       * (V23[u'mot_double'] if _DOUBLE_23.search(morceaux[i].lower()) else 1.0)))))[:40]
+                    else:
+                        essai = sorted(libres, key=lambda i: -(rng.random() ** (1.0 / _poids_longueur(morceaux[i]))))[:40]
                 for i in essai:
                     w = morceaux[i]
                     out = fn(w.lower(), rng, lex, reel=veut) if veut is not None else fn(w.lower(), rng, lex)
                     if out and out != w.lower():
+                        if _V23 and fn.__name__ in V23[u'accent_moins']:
+                            out = _accent_compagnon(out, rng, fn.__name__)
                         morceaux[i] = (out[0].upper() + out[1:]) if w[0].isupper() else out
                         libres.remove(i); pose += 1
                         break
