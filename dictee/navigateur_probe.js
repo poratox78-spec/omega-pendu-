@@ -499,6 +499,11 @@ const CAS = [
   { txt: 'Orange a une nouvelle offre.', rien: true, pourquoi: 'liste 680 : mot à majuscule en tête de phrase, presque jamais verbe, puis « a une » — rien' },
   { txt: 'Orange a des clients fidèles.', rien: true, pourquoi: 'liste 680 : mot à majuscule en tête de phrase, presque jamais verbe, puis « a des » — rien' },
   { txt: 'Marche a côté de moi.', attendu: ['à'], pourquoi: 'CONTRE-GARDE liste 680 : un vrai verbe à l’impératif en tête de phrase garde sa correction' },
+  { txt: 'Orange a trois boutiques ici.', rien: true, pourquoi: 'liste 680, le reste : mot à majuscule en tête de phrase, presque jamais verbe, puis « a » + nombre — rien' },
+  { txt: 'Orange a de nouveaux clients.', rien: true, pourquoi: 'liste 680, le reste : puis « a de » — rien' },
+  { txt: 'Orange a déjà une offre.', rien: true, pourquoi: 'liste 680, le reste : puis « a » + adverbe — rien' },
+  { txt: 'Orange a perdu des clients.', rien: true, pourquoi: 'liste 680, le reste : « a » + participe irrégulier (perdu) = avoir — rien' },
+  { txt: 'Il avance a découvert.', attendu: ['à'], pourquoi: 'CONTRE-GARDE liste 680 : « à découvert » garde sa correction' },
   // ⑤ bis — GENRE PAR COLLISION D'ACCENT (18/09/2026, faute vue par Rem et muette : « marché provençale »). « marché » (m) et
   //    « marche » (f) partagent la clé sans accent : le genre ne vient que de la table des collisions (_GCOLL, dans le moteur — mesuré par
   //    ablation : ces deux cas n'isolent AUCUN asset, ils gardent le BRANCHEMENT de la règle dans la page). Orange : proposé, pas appliqué.
