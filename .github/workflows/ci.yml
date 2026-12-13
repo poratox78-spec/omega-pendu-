@@ -217,6 +217,8 @@ jobs:
         run: python3 dictee/sentences_parity.py
       - name: Dictée — Conjugue affiche le temps et la personne de la phrase
         run: node dictee/conjugue_probe.js
+      - name: Dictée — Repère la faute fabrique de vraies fautes
+        run: node dictee/repere_probe.js
       - name: Vigilance accord sujet-verbe (orange mid-phrase)
         run: node dictee/test_sv_vigilance.js
       - name: Garde anti-dérive — dev.sh lance bien ce que lance la CI

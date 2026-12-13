@@ -25618,9 +25618,12 @@ window.addEventListener('DOMContentLoaded', () => {
       for(var i=0;i<tk.length;i++){
         var w=tk[i].w,lw=w.toLowerCase();
         if(HOMO[lw]&&w===lw)cands.push({i:i,v:HOMO[lw]});                             // homophone grammatical
-        if(/..[sx]$/.test(lw)&&i>0&&/^(les|des|ses|mes|tes|ces|deux|trois)$/.test(tk[i-1].w.toLowerCase()))
-          cands.push({i:i,v:w.slice(0,-1)});                                          // pluriel amputé (accord)
         var okLex=(typeof SP!=='undefined'&&SP.WORDS)?function(x){return SP.WORDS.has(x.toLowerCase());}:function(){return false;};
+        /* 13/12/2026 — le pluriel retiré doit donner le VRAI singulier : « chevaux » → « cheval » (et plus « chevau »), et un mot qui ne
+           change pas au singulier (« pays », « vieux ») n'est plus touché : la forme sans s ni x doit exister dans le dictionnaire. */
+        if(/..[sx]$/.test(lw)&&i>0&&/^(les|des|ses|mes|tes|ces|deux|trois)$/.test(tk[i-1].w.toLowerCase())){
+          var _sg=(/aux$/.test(lw)&&okLex(lw.slice(0,-3)+'al'))?w.slice(0,-3)+'al':okLex(lw.slice(0,-1))?w.slice(0,-1):null;
+          if(_sg)cands.push({i:i,v:_sg});}                                            // pluriel retiré (accord)
         if(/..é$/.test(lw)&&okLex(w.slice(0,-1)+'er'))cands.push({i:i,v:w.slice(0,-1)+'er'});   // é→er SEULEMENT si la forme -er EXISTE (mangé→manger ✓, bébé→béber ✗ vu au navigateur)
         else if(/..er$/.test(lw)&&!/^(hier|fier|mer|cher|hiver|dernier|premier)$/.test(lw)&&okLex(w.slice(0,-2)+'é'))
           cands.push({i:i,v:w.slice(0,-2)+'é'});                                      // er→é, même garde

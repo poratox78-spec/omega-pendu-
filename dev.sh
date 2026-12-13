@@ -61,6 +61,7 @@ echo "── Python : dictée + correcteur (sans Lexique4.tsv) ──"
 run "diag phrases"                 python3 dictee/diag_sentence.py
 run "dictée SENT (app==json, 0 FP)" python3 dictee/sentences_parity.py
 run "dictée ✍️ Conjugue : temps et personne de la phrase" node dictee/conjugue_probe.js
+run "dictée 🎯 Repère la faute : chaque faute fabriquée est une vraie faute" node dictee/repere_probe.js
 # ⭐ 22/10/2026 (ligne 25b, étape 8) — LE MOTEUR PYTHON EST DÉBRANCHÉ de dev.sh, PAS SUPPRIMÉ (accord de Rem : sans perte).
 # Chaque garde Python retirée a son jumeau AU PRODUIT, mesuré égal ou meilleur avant le retrait (étapes 1 à 7, #1024-#1030) :
 #   batterie correcteur_probe.py → batterie_produit.js · recall_probe.py → recall_produit.js · fp_scale_probe.py → fp_scale_produit.js
