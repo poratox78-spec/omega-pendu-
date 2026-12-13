@@ -323,7 +323,19 @@
     liaison:function(e,a){var d=_rd(e,a);
       if(d&&d.a===''&&d.e.length===1)return _pr(e,a)+'le « '+d.e+' » que tu entends appartient au mot d’avant, il ne s’écrit pas ici.';
       return _pr(e,a)+'le son entre deux mots (les‿z‿amis) appartient au PREMIER — écris « les amis ».';},
-    ponctuation:function(e,a,r){var n=String(r||''),ea=String(e||''),aa=String(a||'');if(/^virgule$/.test(n))return 'Virgule : une petite pause dans la phrase (après « Ensuite », avant « mais » ou « car »).';if(/^point final$/.test(n))return 'Point final : une phrase finie se termine par un point.';if(/^point d.interrogation$/.test(n))return 'Point d’interrogation : une question se termine par « ? ».';if(/trait d.union/.test(n)&&aa.indexOf('-')>=0&&ea.indexOf('-')<0)return 'Trait d’union : « '+a+' » s’écrit avec un trait d’union.';return '';},   /* ⭐ 23/11/2026 (liste n° 639 : une ligne courte par signe) — la ponctuation proposée n'avait aucune explication */
+    ponctuation:function(e,a,r){var n=String(r||''),ea=String(e||''),aa=String(a||'');/* 13/12/2026 : une ligne courte aussi pour les espaces, la virgule doublée et le mot coupé */if(/espace avant/.test(n))return 'Espace : la virgule et le point se collent au mot d’avant.';if(/espace apr/.test(n))return 'Espace : on met un espace après la virgule.';if(/espace double/.test(n))return 'Espace : un seul espace entre deux mots.';if(/^espacement$/.test(n))return 'Espace : il manque un espace entre ces deux mots.';if(/virgule doubl/.test(n))return 'Virgule : une seule suffit.';if(/mot coup/.test(n))return 'Mot coupé : il s’écrit en un seul mot.';if(/^virgule$/.test(n))return 'Virgule : une petite pause dans la phrase (après « Ensuite », avant « mais » ou « car »).';if(/^point final$/.test(n))return 'Point final : une phrase finie se termine par un point.';if(/^point d.interrogation$/.test(n))return 'Point d’interrogation : une question se termine par « ? ».';if(/trait d.union/.test(n)&&aa.indexOf('-')>=0&&ea.indexOf('-')<0)return 'Trait d’union : « '+a+' » s’écrit avec un trait d’union.';return '';},   /* ⭐ 23/11/2026 (liste n° 639 : une ligne courte par signe) — la ponctuation proposée n'avait aucune explication */
+    /* 13/12/2026 — les marques « de forme » n'avaient aucune explication : une ligne courte chacune. */
+    style:function(e,a,r){var n=String(r||'');
+      if(/anglicisme/.test(n))return a?'Mot anglais : en français, on dit plutôt « '+a+' ».':'';
+      if(/abr[ée]viation/.test(n))return '« Monsieur » s’abrège « M. », « Madame » s’abrège « Mme ».';
+      if(/pl[ée]onasme/.test(n))return 'Ces mots se répètent : un seul suffit.';
+      if(/^nombre$/.test(n))return '« Premier » et « première » s’abrègent « 1er » et « 1re » ; les autres prennent « e » : 2e, 3e.';
+      if(/typographie/.test(n))return String(a||'').indexOf('…')>=0?'Points de suspension : un seul signe « … ».':'Guillemets français : « comme ceci ».';
+      return '';},
+    contraction:function(){return '« à le » devient « au », « à les » devient « aux », « de le » devient « du », « de les » devient « des ».';},
+    repetition:function(){return 'Le même mot est écrit deux fois de suite.';},
+    /* le site range ces marques sous leur propre nom (typo, nombre…) : même texte */
+    typo:function(e,a,r){return REMED.style(e,a,r||'typographie');},nombre:function(e,a,r){return REMED.style(e,a,'nombre');},anglicisme:function(e,a,r){return REMED.style(e,a,'anglicisme');},abreviation:function(e,a,r){return REMED.style(e,a,'abréviation');},pleonasme:function(e,a,r){return REMED.style(e,a,'pléonasme');},
     majuscule:function(e,a,r){
       if(e&&a)return _pr(e,a)+(/^[A-ZÀ-ÖØ-Þ]/.test(a)?(/majuscule/.test(r||'')?'début de phrase : il faut la capitale.':(r?'nom propre : il commence par une capitale.':'début de phrase ou nom propre, il faut la capitale.'))
                                                      :'ce n’est pas un début de phrase, pas de capitale ici.');
@@ -8880,7 +8892,7 @@ var byTok={__proto__:null},_capM=_segInfo(text).cap;gf.forEach(function(f){byTok
     flags=auteurPasse(flags,_T,_Tc,text);flags=_jugeTri(text,flags);flags=flags.concat(_jugeMarques(text,flags.concat(_confirmes462(_T))));_jugeOrtho(text,flags);flags=flags.filter(function(f){return !_prodNom496(_T,f);});   /* liste n° 496 */   // ⭐ 01/10/2026 : genre de la personne qui écrit (réglage ; sans réglage, rien ne change)
     var _Tt=toks(text);flags.forEach(function(f){var hh=ctxHint(f,_Tt);if(hh)f.hint=hh;});   // hint contextuel par correction (affiché AU CLIC dans content.js)
     var rem=remedFams(flagsToFacts(flags));
-    var _typ=_typoScan(text).concat(_questionScan(text)).concat(_virguleScan(text));_typ=_typ.concat(_jugePonct(text,flags,_typ));_typ.forEach(function(f){f.word=f.from;});rem=remedFams(flagsToFacts(flags.concat(_typ.filter(function(f){return /^(virgule|point final|point d.interrogation)$/.test(f.name||'');}))));   /* liste n° 639 : la virgule, le point final et le point d'interrogation proposés reçoivent leur ligne d'explication */   // typo ancrée caractère, orange, HORS facts (aucun conseil de remédiation) ; ajoutée aux flags pour rendu+clic
+    var _typ=_typoScan(text).concat(_questionScan(text)).concat(_virguleScan(text));_typ=_typ.concat(_jugePonct(text,flags,_typ));_typ.forEach(function(f){f.word=f.from;});rem=remedFams(flagsToFacts(flags.concat(_typ.filter(function(f){return /^(virgule|point final|point d.interrogation|espace avant la ponctuation|espace après la virgule|espace double|virgule doublée|typographie)$/.test(f.name||'');}))));   /* liste n° 639 : la virgule, le point final et le point d'interrogation proposés reçoivent leur ligne d'explication */   // typo ancrée caractère, orange, HORS facts (aucun conseil de remédiation) ; ajoutée aux flags pour rendu+clic
     return {flags:flags.concat(_typ),grammar:gf,spell:sf,
             remed:rem?rem.fams.map(function(t,k){return remedTip(t,rem.rep[k]);}).filter(Boolean):[]};}
 

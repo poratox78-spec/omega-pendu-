@@ -243,6 +243,13 @@ const CAS = [
   { t: 'Ne posez pas plus de dix kilos par planche', mots: {}, remed: { oui: ['Point final : une phrase finie se termine par un point.'] } },
   { t: 'Pourriez-vous envoyer un technicien pour vérifier le compteur.', mots: {}, remed: { oui: ['Point d’interrogation : une question se termine par « ? ».'] } },
   { t: 'Nous irons demain après midi.', mots: {}, remed: { oui: ['Trait d’union : « après-midi » s’écrit avec un trait d’union.'] } },
+  // 13/12/2026 : les marques « de forme » ont leur ligne courte (espaces, virgule doublée, répétition, contraction, points de suspension)
+  { t: 'Il est venu ,puis il est reparti.', mots: {}, remed: { oui: ['Espace : la virgule et le point se collent au mot d’avant.'] } },
+  { t: 'Il  mange une pomme.', mots: {}, remed: { oui: ['Espace : un seul espace entre deux mots.'] } },
+  { t: 'Oui,, bien sûr.', mots: {}, remed: { oui: ['Virgule : une seule suffit.'] } },
+  { t: 'Je vais au au marché demain.', mots: {}, remed: { oui: ['Le même mot est écrit deux fois de suite.'] } },
+  { t: 'Je vais à le marché.', mots: {}, remed: { oui: ['« à le » devient « au »'] } },
+  { t: 'Nous verrons ça, etc...', mots: {}, remed: { oui: ['Points de suspension : un seul signe « … ».'] } },
   // ⭐ 23/11/2026 (liste n° 640) — un conseil « C'est X qui commande » qui contredit la correction se tait
   { t: 'La salle des contes est rénové.',   // la correction est un féminin : « des » (pluriel) ne l'explique pas
     mots: { 'rénové': { sugg: 'rénovée', non: ['« des »', 'pluriel'] } } },

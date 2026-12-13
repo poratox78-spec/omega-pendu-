@@ -255,7 +255,7 @@ Orthographe, typographie, mots inconnus, et les oranges posées après la chaîn
 
 | nom | occurrences | palier | famille du conseil | dans la chaîne Python | Python |
 |---|---|---|---|---|---|
-| abréviation | 1 | selon la couche | style (sans conseil) | — | — |
+| abréviation | 1 | selon la couche | style | — | — |
 | accord adjectif à vérifier | 3 | orange | accord | — | — |
 | accord du participe après avoir à vérifier | 1 | orange | participe | — | correcteur_probe.py |
 | accord du verbe au sujet nominal à vérifier | 2 | orange | accord | — | correcteur_probe.py |
@@ -266,13 +266,13 @@ Orthographe, typographie, mots inconnus, et les oranges posées après la chaîn
 | accord pluriel à vérifier | 3 | orange | accord | — | — |
 | accord sujet-verbe à vérifier | 2 | orange | accord | — | — |
 | accord verbe à vérifier | 2 | orange | accord | — | — |
-| anglicisme | 2 | selon la couche | style (sans conseil) | — | — |
+| anglicisme | 2 | selon la couche | style | — | — |
 | auxiliaire manquant à vérifier | 1 | orange | participe | — | correcteur_probe.py |
 | c'est/ces à vérifier | 2 | orange | homophone_gram | — | correcteur_probe.py |
 | ces/ses à vérifier | 1 | orange | homophone_gram | — | — |
 | choix du mot à vérifier | 1 | orange | homophone_lex | — | — |
 | conjugaison après je à vérifier | 1 | orange | personne | — | — |
-| contraction | 1 | selon la couche | contraction (sans conseil) | — | — |
+| contraction | 1 | selon la couche | contraction | — | — |
 | élision | 8 | selon la couche | segmentation | — | correcteur_probe.py |
 | espace après la virgule | 1 | selon la couche | ponctuation | — | — |
 | espace avant la ponctuation | 1 | selon la couche | ponctuation | — | — |
@@ -287,7 +287,7 @@ Orthographe, typographie, mots inconnus, et les oranges posées après la chaîn
 | majuscule initiale à vérifier | 1 | orange | majuscule | — | — |
 | mot coupé | 1 | selon la couche | ponctuation | — | — |
 | mot inconnu | 3 | selon la couche | surface | — | — |
-| nombre | 1 | selon la couche | style (sans conseil) | — | correcteur_probe.py |
+| nombre | 1 | selon la couche | style | — | correcteur_probe.py |
 | nombre du déterminant à vérifier | 1 | orange | accord | — | correcteur_probe.py |
 | on/ont après un sujet pluriel à vérifier | 1 | orange | homophone_gram | — | correcteur_probe.py |
 | orthographe | 1 | selon la couche | surface | — | — |
@@ -296,15 +296,15 @@ Orthographe, typographie, mots inconnus, et les oranges posées après la chaîn
 | participe présent après « en » à vérifier | 1 | orange | participe | — | — |
 | personne du verbe à vérifier | 1 | orange | personne | — | correcteur_probe.py |
 | personne du verbe par le son à vérifier | 1 | orange | personne | — | — |
-| pléonasme | 1 | selon la couche | style (sans conseil) | — | — |
+| pléonasme | 1 | selon la couche | style | — | — |
 | pluriel par le son à vérifier | 1 | orange | accord | — | correcteur_probe.py |
 | point d'interrogation | 3 | selon la couche | ponctuation | — | — |
 | point final | 1 | selon la couche | ponctuation | — | — |
-| répétition | 1 | selon la couche | repetition (sans conseil) | — | — |
+| répétition | 1 | selon la couche | repetition | — | — |
 | sait/s'est à vérifier | 1 | orange | homophone_gram | — | — |
 | terminaison -er/-é/-ez/-ai | 2 | selon la couche | accord | — | correcteur_probe.py |
 | trait d'union | 2 | selon la couche | ponctuation | — | — |
-| typographie | 3 | selon la couche | style (sans conseil) | — | — |
+| typographie | 3 | selon la couche | style | — | — |
 | virgule | 2 | selon la couche | ponctuation | — | — |
 | virgule doublée | 1 | selon la couche | ponctuation | — | — |
 
