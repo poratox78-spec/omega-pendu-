@@ -77,6 +77,10 @@ for (const [t, w, s] of [['Ma copine ma prété son vélo roje.', 'roje', 'rouge
 { const f = marques('Le matin je pren mon peti dejené avan lécol.').filter((x) => x.word === 'pren'); if (f.length !== 1 || f[0].sugg !== 'prends' || f[0].trieur || f[0].tier !== 'auto') err.push('liste n° 682, CONTRE-GARDE : une correction rouge (« pren » → prends) n\'est jamais relue par le relais, rendu ' + JSON.stringify(f.map((x) => x.sugg + ' ' + x.tier + (x.trieur ? ' relais' : '')))); }
 { const t = 'Ma copine ma prété son vélo roje.', a = marques(t).length, tt = D._juge.TT; D._juge.TT = 1e9; const b = D.diagnoseAll(t).flags; D._juge.TT = tt;
   if (b.length !== a || b.some((x) => x.trieur)) err.push('liste n° 682, CONTRE-GARDE : le relais ne crée ni ne retire aucune marque (avec ' + a + ', sans ' + b.length + ')'); }
+// liste n° 618 : quatre tournures justes que le juge marquait en orange. Il doit s'y taire ; la contre-garde vérifie qu'un vrai pluriel fautif après « une » reste marqué.
+for (const t of ['Hier nous pariions sur le gagnant.', 'Le livre a cent une pages.', 'Peu de chose change.', 'Il est passé de fatigué à épuisé.']) {
+  const f = marques(t); if (f.length) err.push('liste n° 618 : « ' + t + ' » est juste, rendu ' + JSON.stringify(f.map((x) => x.word + ' → ' + x.sugg))); }
+{ const f = marques('Le livre a une pages déchirée.').filter((x) => x.word === 'pages'); if (f.length !== 1 || f[0].sugg !== 'page') err.push('liste n° 618, CONTRE-GARDE : « une pages » doit rester marqué'); }
 
 // liste n° 661 (idée de Rem : le pendu) : LA COHORTE. D'un mot INCONNU on garde la première lettre, la longueur à 2 près et le sac des lettres sans leur ordre ;
 // les premiers mots du dictionnaire compatibles entrent parmi les candidats du juge. Seule, la cohorte ferait moins bien que le tri de l'orthographe : elle propose,
