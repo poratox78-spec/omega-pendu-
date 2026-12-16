@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — page d'accueil du Correcteur dys</title>
+<!-- MAQUETTE (16/12/2026) — la page d'accueil de l'extension dys, à valider par Rem AVANT toute intégration (règle : maquette
+     avant une nouvelle interface). Elle n'est PAS dans le paquet : build_zip.py ne prend que sa liste FILES + assets/ + icons/.
+     Pourquoi : à l'installation, rien ne s'ouvre (mesuré dans Chrome 159 : 0 onglet de l'extension) et Chrome n'épingle plus une
+     extension neuve : l'icône Ω reste cachée sous la pièce de puzzle. Le Déformateur a eu le même trou (Store, 13/11-12/12 :
+     70 % des désinstallations en anglais) ; sa page d'accueil 0.6.5 (data_local/voix/extension_chrome/accueil.html) est le modèle :
+     même plan (flèche vers la barre, gros bouton, menu 🧩 dessiné, épingle qui pulse, état épinglé en direct), thème du panneau dys.
+     Les deux exemples (mange → mangent en vert, ce → se en orange) sont de vraies sorties du moteur : ce sont ceux du mode d'emploi
+     (aide.html), déjà gardés par dictee/textes_probe.js §9.
+     La barre « MAQUETTE » en bas à gauche et le panneau simulé n'existent que dans la maquette. -->
+<style>
+  @font-face{ font-family:'Atkinson Hyperlegible'; src:url('../assets/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight:400; font-display:swap; }
+  @font-face{ font-family:'Atkinson Hyperlegible'; src:url('../assets/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight:700; font-display:swap; }
+  /* les couleurs du panneau (sidepanel.html, thème clair : celui qu'on a à l'installation) ; --repere = l'ambre du trait de l'icône,
+     assombri sur fond clair pour garder 5:1 (#A35F00 sur blanc), vif sur le bleu nuit (#F0A63C : 9,2:1) */
+  :root{ --bg:#F3F5F9; --sf:#FFFFFF; --sf2:#EAEEF4; --bd:#CBD3DF; --fg:#141A23; --fg2:#4A5666; --ac:#2553C9; --acfg:#FFFFFF; --acsoft:#E4EBFB;
+         --warn:#7A4300; --warnbg:#FFF3E0; --warnbd:#D9892B; --ok:#17603A; --okbg:#E6F4EB; --okbd:#2E8B57;
+         --nuit:#0D1117; --ambre:#F0A63C; --repere:#A35F00; }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  body{ margin:0; font:17px/1.45 'Atkinson Hyperlegible',Verdana,Tahoma,sans-serif; color:var(--fg); background:var(--bg); }
+  :focus-visible{ outline:3px solid var(--ac); outline-offset:2px; }
+  .ic{ width:1.15em; height:1.15em; flex:0 0 auto; vertical-align:-.18em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* ── la bande bleu nuit : l'identité du panneau, et la flèche qui montre la barre de Chrome juste au-dessus ── */
+  .bande{ position:relative; display:flex; align-items:center; gap:12px; min-height:72px; padding:0 20px; background:var(--nuit); color:#FFFFFF; }
+  .bande img{ width:38px; height:38px; border-radius:8px; }
+  .bande .nom{ font-weight:700; font-size:1.1em; }
+  .fleche{ position:absolute; top:4px; right:16px; display:flex; flex-direction:column; align-items:flex-end; pointer-events:none; animation:monte 1.4s ease-in-out infinite; }
+  .fleche svg.trait{ width:58px; height:58px; color:var(--ambre); }
+  .fleche > span{ display:inline-flex; align-items:center; gap:6px; margin-top:-8px; padding:6px 12px; border-radius:10px; background:var(--ambre); color:var(--nuit);
+                font-weight:700; font-size:15px; box-shadow:0 4px 14px rgba(0,0,0,.35); }
+  @keyframes monte{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-7px); } }
+
+  main{ max-width:720px; margin:0 auto; padding:34px 20px 120px; text-align:center; }
+  h1{ margin:0 0 6px; font-size:30px; line-height:1.2; }
+  h1 .ok{ color:var(--ok); }
+  .seulfr{ margin:0 0 4px; color:var(--fg2); }
+  #ouvrir{ display:inline-flex; align-items:center; gap:10px; min-height:60px; margin-top:18px; padding:0 34px; border:0; border-radius:12px;
+           background:var(--ac); color:var(--acfg); font:inherit; font-size:20px; font-weight:700; cursor:pointer; box-shadow:0 6px 18px rgba(37,83,201,.28); }
+  #ouvrir:hover{ background:#1E46AE; }
+  #ouvrir img{ width:28px; height:28px; border-radius:6px; }
+  #ouvert{ min-height:24px; margin:10px 0 0; color:var(--fg2); font-size:15px; }
+
+  .carte{ background:var(--sf); border:1px solid var(--bd); border-radius:14px; padding:18px; }
+  .menu-carte{ margin:26px 0 14px; }
+  .menu-carte h2{ margin:0 0 14px; font-size:19px; }
+
+  /* ── Chrome DESSINÉ (pas une capture) : la barre d'outils, la pièce de puzzle, et son menu qui pend dessous ── */
+  .chrome{ width:560px; max-width:100%; margin:0 auto; text-align:left; font:14px/1.3 "Segoe UI",system-ui,sans-serif; color:#202124; }
+  .outils{ display:flex; align-items:center; gap:6px; padding:7px 8px; background:#FFFFFF; border:1px solid #DADCE0; border-radius:10px; box-shadow:0 2px 6px rgba(0,0,0,.08); }
+  .outils .nav{ width:28px; height:28px; display:grid; place-items:center; color:#5F6368; }
+  .outils .adresse{ flex:1 1 auto; height:30px; border-radius:15px; background:#EEF1F5; }
+  .outils .bouton{ position:relative; width:32px; height:32px; flex:0 0 auto; display:grid; place-items:center; border-radius:50%; color:#5F6368; }
+  .outils .bouton img{ width:20px; height:20px; border-radius:4px; }
+  .outils .puzzle{ background:#FFF3E0; box-shadow:0 0 0 3px var(--repere); animation:anneau 1.4s ease-in-out infinite; color:#3C4043; }
+  .outils .omega{ background:var(--acsoft); }
+  /* épinglé : le puzzle a fini son travail, c'est l'icône Ω, maintenant dans la barre, qui s'allume */
+  .chrome.epingle .outils .puzzle{ animation:none; box-shadow:none; background:transparent; color:#5F6368; }
+  .chrome.epingle .outils .omega{ box-shadow:0 0 0 3px var(--ok); }
+  .outils .avatar{ width:22px; height:22px; border-radius:50%; background:#C4C7C5; }
+  /* le menu s'ouvre SOUS la pièce de puzzle : son centre est à 101 px du bord droit de la barre (1 + 8 + 32 + 6 + 32 + 6 + 16),
+     la pointe du menu à 23 px de son bord droit → 78 px, à toutes les largeurs */
+  .pend{ display:flex; justify-content:flex-end; padding-right:78px; }
+  .menu-chrome{ position:relative; width:310px; max-width:100%; margin-top:12px; background:#FFFFFF; border:1px solid #DADCE0; border-radius:10px; box-shadow:0 6px 22px rgba(0,0,0,.2); }
+  .menu-chrome::before{ content:''; position:absolute; top:-8px; right:16px; width:14px; height:14px; background:#FFFFFF; border-left:1px solid #DADCE0; border-top:1px solid #DADCE0; transform:rotate(45deg); }
+  .menu-chrome .tete{ padding:11px 14px; font-weight:600; border-bottom:1px solid #DADCE0; }
+  .menu-chrome .ligne{ display:flex; align-items:center; gap:10px; padding:9px 14px; }
+  .menu-chrome .ligne.nous{ background:#E8F0FE; }
+  .menu-chrome .ligne img, .menu-chrome .carre{ width:20px; height:20px; border-radius:4px; flex:none; }
+  .menu-chrome .carre{ background:#C4C7C5; }
+  .menu-chrome .nom{ flex:1; }
+  .menu-chrome .gris{ color:#5F6368; }
+  .menu-chrome .epingle{ width:30px; height:30px; display:grid; place-items:center; border-radius:50%; color:#5F6368; }
+  .menu-chrome .nous .epingle{ background:#FFFFFF; color:var(--repere); box-shadow:0 0 0 3px var(--repere); animation:anneau 1.4s ease-in-out infinite; }
+  .menu-chrome .nous .epingle.fait{ animation:none; box-shadow:0 0 0 3px var(--ok); color:var(--ok); }
+  .menu-chrome .pied{ padding:9px 14px; border-top:1px solid #DADCE0; color:#5F6368; }
+  @keyframes anneau{ 0%,100%{ box-shadow:0 0 0 3px var(--repere); } 50%{ box-shadow:0 0 0 7px rgba(163,95,0,.28); } }
+  .etapes{ display:flex; justify-content:center; flex-wrap:wrap; gap:8px 20px; margin:16px 0 4px; font-size:16px; }
+  .etapes span{ display:inline-flex; align-items:center; gap:6px; }
+  .etapes b{ display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--repere); color:#FFFFFF; font-size:14px; }
+  .etapes img{ width:18px; height:18px; border-radius:4px; }
+  #epingle{ display:inline-block; margin-top:12px; padding:6px 14px; border-radius:999px; font-size:15px; border:1px solid var(--bd); color:var(--fg2); }
+  #epingle.fait{ border-color:var(--okbd); background:var(--okbg); color:var(--ok); font-weight:700; }
+
+  /* ── deux cases : où écrire, et les deux couleurs (avec une vraie correction du moteur dans chacune) ── */
+  .deux{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .deux .carte{ padding:16px 14px; }
+  .pict{ display:block; margin:0 auto 8px; width:34px; height:34px; color:var(--ac); }
+  .deux b.t{ display:block; margin-bottom:4px; font-size:18px; }
+  .deux .d{ color:var(--fg2); font-size:15px; }
+  .puces{ display:flex; flex-direction:column; align-items:center; gap:8px; margin-top:6px; }
+  .puce{ display:inline-flex; align-items:baseline; gap:6px; padding:5px 12px; border-radius:10px; border:1px solid; font-size:16px; }
+  .puce .de{ text-decoration:line-through; opacity:.8; }
+  .puce.vert{ background:var(--okbg); border-color:var(--okbd); color:var(--ok); }
+  .puce.orange{ background:var(--warnbg); border-color:var(--warnbd); color:var(--warn); }
+  .puce small{ font-size:14px; font-weight:400; }
+  .pied-page{ margin-top:22px; color:var(--fg2); font-size:14px; }
+  @media (max-width:600px){ .deux{ grid-template-columns:1fr; } h1{ font-size:25px; } }
+  @media (prefers-reduced-motion:reduce){ .fleche, .outils .puzzle, .menu-chrome .nous .epingle{ animation:none !important; } .simu{ transition:none; } }
+
+  /* ═══ MAQUETTE SEULEMENT (rien de ce qui suit n'ira dans l'extension) ═══ */
+  .maq{ position:fixed; left:12px; bottom:12px; z-index:20; display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; max-width:calc(100vw - 24px);
+        padding:8px 12px; border:2px dashed #7C3AED; border-radius:12px; background:#F5F0FF; color:#3B1F7A; font:14px/1.2 system-ui,sans-serif; }
+  .maq b{ letter-spacing:.06em; }
+  .maq .grp{ display:inline-flex; align-items:center; gap:4px; }
+  .maq button{ min-height:30px; padding:0 10px; border:1px solid #A78BFA; border-radius:8px; background:#FFFFFF; color:#3B1F7A; font:inherit; cursor:pointer; }
+  .maq button[aria-pressed="true"]{ background:#7C3AED; border-color:#7C3AED; color:#FFFFFF; font-weight:700; }
+  /* le panneau latéral SIMULÉ : ce que « Ouvrir le correcteur » ouvre vraiment (chrome.sidePanel.open), à droite de la page */
+  .simu{ position:fixed; top:0; right:0; bottom:0; z-index:15; width:340px; max-width:92vw; display:flex; flex-direction:column; background:var(--bg);
+         border-left:1px solid var(--bd); box-shadow:-8px 0 28px rgba(0,0,0,.18); transform:translateX(105%); transition:transform .35s ease; font-size:15px; text-align:left; }
+  .simu.ouvert{ transform:none; }
+  .simu .tag{ padding:4px 10px; background:#7C3AED; color:#FFFFFF; font:12px/1.4 system-ui,sans-serif; display:flex; justify-content:space-between; align-items:center; }
+  .simu .tag button{ border:0; background:transparent; color:#FFFFFF; font-size:18px; line-height:1; cursor:pointer; }
+  .simu .barre{ background:var(--nuit); color:#FFFFFF; }
+  .simu .bhaut{ display:flex; align-items:center; gap:10px; padding:8px 12px 4px; }
+  .simu .bhaut img{ width:30px; height:30px; border-radius:7px; }
+  .simu .titre{ font-weight:700; font-size:1.13em; }
+  .simu .st{ margin-left:auto; font-size:.88em; color:#D7DEE8; }
+  .simu .st::before{ content:''; display:inline-block; width:8px; height:8px; margin-right:6px; border-radius:50%; background:#7BD88F; }
+  .simu .onglets{ display:grid; grid-template-columns:repeat(3,1fr); }
+  .simu .ong{ min-height:42px; display:grid; place-items:center; color:#B8C4D6; font-weight:700; border-bottom:3px solid transparent; }
+  .simu .ong.sel{ color:#FFFFFF; border-bottom-color:var(--ambre); }
+  .simu .corps{ flex:1; padding:12px; }
+  .simu .zone{ min-height:9em; padding:12px 14px; border:1px solid var(--bd); border-radius:14px; background:var(--sf); color:var(--fg2); line-height:1.6; }
+  .simu .pied{ display:flex; gap:8px; padding:8px 12px; background:var(--sf); border-top:1px solid var(--bd); }
+  .simu .pied span{ flex:1; min-height:44px; display:grid; place-items:center; border:1px solid var(--bd); border-radius:10px; font-weight:700; color:var(--fg2); background:var(--sf2); }
+  .simu .pied span.pri{ background:var(--ac); border-color:var(--ac); color:var(--acfg); }
+</style>
+</head>
+<body>
+
+<!-- les deux dessins réutilisés : la pièce de puzzle de Chrome (tracé maison) et l'épingle (celle du Déformateur) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="puzzle" viewBox="0 0 24 24"><path d="M4 7h5.5a2.2 2.2 0 1 1 3 0H17v5a2.2 2.2 0 1 1 0 3v6H4z"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/></symbol>
+</svg>
+
+<header class="bande">
+  <img src="../icons/icon48.png" alt="">
+  <span class="nom">Correcteur dys</span>
+  <div class="fleche" aria-hidden="true">
+    <svg class="trait" viewBox="0 0 70 70" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 62 C 30 40, 44 26, 58 12"/><path d="M36 12 H58 V34"/></svg>
+    <span><svg class="ic"><use href="#puzzle"/></svg><span data-t="fleche">C'est ici, en haut</span></span>
+  </div>
+</header>
+
+<main>
+  <h1><span data-t="h1">Le correcteur dys est installé</span> <span class="ok">✓</span></h1>
+  <p class="seulfr" data-t="seulfr" hidden></p>
+  <button type="button" id="ouvrir"><img src="../icons/icon48.png" alt=""><span data-t="ouvrir">Ouvrir le correcteur</span></button>
+  <p id="ouvert" aria-live="polite"></p>
+
+  <section class="carte menu-carte">
+    <h2 data-t="carte">Les fois suivantes : épingle-le</h2>
+    <div class="chrome" aria-hidden="true">
+      <div class="outils">
+        <span class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>
+        <span class="nav"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5"/><path d="M19 4v4h-4"/></svg></span>
+        <span class="adresse"></span>
+        <span class="bouton omega" id="dessin-omega" hidden><img src="../icons/icon32.png" alt=""></span>
+        <span class="bouton puzzle"><svg class="ic" style="width:20px;height:20px"><use href="#puzzle"/></svg></span>
+        <span class="bouton"><span class="avatar"></span></span>
+        <span class="bouton"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5h.01M12 12h.01M12 19h.01" stroke-width="3"/></svg></span>
+      </div>
+      <div class="pend">
+        <div class="menu-chrome">
+          <div class="tete" data-t="m_tete">Extensions</div>
+          <div class="ligne"><span class="carre"></span><span class="nom gris" data-t="m_autre">Une autre extension</span>
+            <span class="epingle"><svg class="ic"><use href="#pin"/></svg></span></div>
+          <div class="ligne nous"><img src="../icons/icon32.png" alt=""><span class="nom"><b>OMEGA-Ω — Correcteur dys</b></span>
+            <span class="epingle" id="dessin-pin"><svg class="ic" style="stroke-width:2.4"><use href="#pin"/></svg></span></div>
+          <div class="pied" data-t="m_pied">Gérer les extensions</div>
+        </div>
+      </div>
+    </div>
+    <div class="etapes">
+      <span><b>1</b><svg class="ic"><use href="#puzzle"/></svg><span data-t="e1">en haut à droite</span></span>
+      <span><b>2</b><svg class="ic"><use href="#pin"/></svg><span data-t="e2">à côté du Correcteur dys</span></span>
+      <span><b>3</b><img src="../icons/icon32.png" alt=""><span data-t="e3">ouvre le correcteur</span></span>
+    </div>
+    <span id="epingle" aria-live="polite">○ Pas encore épinglé</span>
+  </section>
+
+  <div class="deux">
+    <div class="carte">
+      <svg class="ic pict" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>
+      <b class="t" data-t="c1">Écris sur un site</b>
+      <span class="d" data-t="c1d">ton texte arrive dans le correcteur</span>
+    </div>
+    <div class="carte">
+      <b class="t" data-t="c2">Vert ou orange</b>
+      <div class="puces">
+        <span class="puce vert"><span class="de">mange</span> → <b>mangent</b> <small data-t="vert">corrigé</small></span>
+        <span class="puce orange"><span class="de">ce</span> → <b>se</b> ? <small data-t="orange">à vérifier, un clic</small></span>
+      </div>
+    </div>
+  </div>
+
+  <p class="pied-page" data-t="pied">La correction se fait sur ton ordinateur. Aucun compte. Cette page ne s'ouvre qu'une fois.</p>
+</main>
+
+<!-- ═══ MAQUETTE SEULEMENT ═══ -->
+<aside class="simu" id="simu" aria-label="Panneau latéral simulé">
+  <div class="tag"><span>Panneau latéral de Chrome — simulé (maquette)</span><button type="button" id="simu-x" aria-label="Fermer">×</button></div>
+  <div class="barre">
+    <div class="bhaut"><img src="../icons/icon48.png" alt=""><span class="titre">Correcteur</span><span class="st">Prêt</span></div>
+    <div class="onglets"><span class="ong sel">Écrire</span><span class="ong">Nombres</span><span class="ong">Réglages</span></div>
+  </div>
+  <div class="corps"><div class="zone">Écris ou colle ton texte ici. Tu peux aussi taper dans un champ de la page : il arrive ici.</div></div>
+  <div class="pied"><span>Tout corriger</span><span class="pri">Copier</span></div>
+</aside>
+
+<div class="maq" role="group" aria-label="Commandes de la maquette">
+  <b>MAQUETTE</b>
+  <span class="grp">Langue <button type="button" data-langue="fr" aria-pressed="true">FR</button><button type="button" data-langue="en" aria-pressed="false">EN</button></span>
+  <span class="grp">Épinglé <button type="button" data-ep="0" aria-pressed="true">non</button><button type="button" data-ep="1" aria-pressed="false">oui</button></span>
+</div>
+
+<script>
+/* Les textes, en français et en anglais. Dans l'extension, la langue viendra de chrome.i18n.getUILanguage() (« fr… » → fr, sinon en) ;
+   ici, la barre MAQUETTE la choisit. Le correcteur ne corrige QUE le français : la version anglaise le dit sous le titre. */
+var T = {
+  fr: { titre: 'Correcteur dys — bienvenue', fleche: "C'est ici, en haut", h1: 'Le correcteur dys est installé', seulfr: '',
+        ouvrir: 'Ouvrir le correcteur', ok: '✓ Il est ouvert, à droite.', ko: "Clique l'icône Ω, en haut à droite de Chrome.",
+        carte: 'Les fois suivantes : épingle-le', m_tete: 'Extensions', m_autre: 'Une autre extension', m_pied: 'Gérer les extensions',
+        e1: 'en haut à droite', e2: 'à côté du Correcteur dys', e3: 'ouvre le correcteur',
+        non: '○ Pas encore épinglé', oui: "✓ Épinglé ! L'icône Ω est dans la barre.",
+        c1: 'Écris sur un site', c1d: 'ton texte arrive dans le correcteur', c2: 'Vert ou orange', vert: 'corrigé', orange: 'à vérifier, un clic',
+        pied: "La correction se fait sur ton ordinateur. Aucun compte. Cette page ne s'ouvre qu'une fois." },
+  en: { titre: 'Correcteur dys — welcome', fleche: "It's up here", h1: 'Correcteur dys is installed', seulfr: 'It corrects French text, and its panel is in French.',
+        ouvrir: 'Open the corrector', ok: "✓ It's open, on the right.", ko: 'Click the Ω icon, top right of Chrome.',
+        carte: 'Next time: pin it', m_tete: 'Extensions', m_autre: 'Another extension', m_pied: 'Manage extensions',
+        e1: 'top right', e2: 'next to Correcteur dys', e3: 'opens the corrector',
+        non: '○ Not pinned yet', oui: '✓ Pinned! The Ω icon is in the bar.',
+        c1: 'Type on a website', c1d: 'your text shows up in the corrector', c2: 'Green or orange', vert: 'fixed', orange: 'check it, one click',
+        pied: 'Corrections happen on your computer. No account. This page opens only once.' }
+};
+var langue = 'fr', epingle = false;
+function rendre() {
+  var t = T[langue];
+  document.documentElement.lang = langue;
+  document.title = 'Maquette — ' + t.titre;
+  document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t[el.dataset.t]; });
+  document.querySelector('.seulfr').hidden = !t.seulfr;
+  var e = document.getElementById('epingle');
+  e.textContent = epingle ? t.oui : t.non;
+  e.classList.toggle('fait', epingle);
+  document.getElementById('dessin-omega').hidden = !epingle;     // épinglé : l'icône Ω apparaît dans la barre dessinée, à côté du puzzle
+  document.getElementById('dessin-pin').classList.toggle('fait', epingle);
+  document.querySelector('.chrome').classList.toggle('epingle', epingle);
+  var o = document.getElementById('ouvert');
+  if (o.textContent) o.textContent = t.ok;
+  document.querySelectorAll('[data-langue]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.langue === langue)); });
+  document.querySelectorAll('[data-ep]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.ep === '1') === epingle)); });
+}
+document.querySelectorAll('[data-langue]').forEach(function (b) { b.addEventListener('click', function () { langue = b.dataset.langue; rendre(); }); });
+document.querySelectorAll('[data-ep]').forEach(function (b) { b.addEventListener('click', function () { epingle = b.dataset.ep === '1'; rendre(); }); });
+/* dans l'extension : chrome.sidePanel.open({ windowId }) au geste (Chrome 116+), sinon le texte « ko » ; ici, le panneau simulé glisse */
+document.getElementById('ouvrir').addEventListener('click', function () {
+  document.getElementById('simu').classList.add('ouvert');
+  document.getElementById('ouvert').textContent = T[langue].ok;
+});
+document.getElementById('simu-x').addEventListener('click', function () { document.getElementById('simu').classList.remove('ouvert'); });
+rendre();
+</script>
+</body>
+</html>
