@@ -34,7 +34,8 @@ STORE_ZIP = os.path.join(ROOT, 'omega-correcteur-dys-store.zip')  # zip du CHROM
 # aide.html/aide.js : le MODE D'EMPLOI (15/09/2026), ouvert par le bouton ❓ du panneau. Oublié ici, le bouton mènerait à une page
 # absente du paquet — c'est ce que `references_pendantes()` refuse désormais pour TOUTE page, script ou image référencé.
 # son_pages.js (09/10/2026) : « 🎨 Couleurs sur les sites », script de contenu déclaré dans le manifest.
-FILES = ['manifest.json', 'content.js', 'content.css', 'dys-core.js', 'calc_dys.js', 'background.js', 'sidepanel.html', 'sidepanel.js', 'son_panel.js', 'son_pages.js', 'micro.html', 'micro.js', 'aide.html', 'aide.js', 'README.md']
+# accueil.html/accueil.js (0.6.62, 16/12/2026) : la PAGE D'ACCUEIL, ouverte une fois à l'installation par background.js.
+FILES = ['manifest.json', 'content.js', 'content.css', 'dys-core.js', 'calc_dys.js', 'background.js', 'sidepanel.html', 'sidepanel.js', 'son_panel.js', 'son_pages.js', 'micro.html', 'micro.js', 'aide.html', 'aide.js', 'accueil.html', 'accueil.js', 'README.md']
 EXCLUDE_DIRS = set()
 
 def shipped():

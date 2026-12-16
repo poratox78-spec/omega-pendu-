@@ -1,4 +1,6 @@
-# Page d'accueil de l'extension — MAQUETTE, pas encore intégrée (16/12/2026)
+# Page d'accueil de l'extension — la MAQUETTE (16/12/2026), validée par Rem et intégrée en 0.6.62
+
+La page livrée est `extension/accueil.html` + `accueil.js` ; ce dossier garde la maquette telle que Rem l'a validée.
 
 Ce dossier n'est **pas dans le paquet** : `build_zip.py` ne prend que sa liste `FILES`, `assets/` et `icons/`.
 
@@ -22,15 +24,13 @@ deux cases (où écrire ; vert ou orange) et une ligne de pied. Les deux exemple
 orange) sont de vraies sorties du moteur : ceux du mode d'emploi, déjà gardés par `dictee/textes_probe.js` §9.
 La version anglaise dit sous le titre que le correcteur ne corrige que le français et que son panneau est en français.
 
-## À régler en l'intégrant (après validation)
-1. `background.js` : ouvrir `accueil.html` à `onInstalled` pour la raison « install » seulement, jamais à une mise à jour.
-2. **Le panneau ouvert depuis la page d'accueil dit aujourd'hui « Cette page ne se recopie pas ici… Recharge-la »** (mesuré : quand
-   l'onglet actif est une page de l'extension, il n'y a pas de script de contenu, et la recopie est cochée par défaut). Le message
-   est faux sur cette page : le service worker devra répondre « inconnu » (`branche: null`) quand l'onglet actif est une de nos pages.
-3. `chrome.sidePanel.open` demande Chrome 116, le manifeste dit 114 : garder le repli écrit (« Clique l'icône Ω… ») ou monter
-   `minimum_chrome_version`.
-4. La langue par `chrome.i18n.getUILanguage()` (« fr… » → français, sinon anglais) ; l'état épinglé par
-   `chrome.action.getUserSettings()` (relu chaque seconde, plus `onUserSettingsChanged` quand Chrome l'a).
-5. Les gardes dans `navigateur_ext_probe.js`, comme les ⓐ ⓑ ⓒ du Déformateur : une page à l'installation et aucune autre, le
-   bouton ouvre le panneau, rien ne s'ouvre à une mise à jour.
-6. Une version au-dessus de 0.6.61, puis la revue Google.
+## Ce qui a été réglé en l'intégrant (0.6.62)
+1. `background.js` ouvre `accueil.html` à `onInstalled` pour la raison « install » seulement.
+2. Le panneau ouvert devant une page de l'extension disait « Cette page ne se recopie pas ici… Recharge-la » (mesuré) : le service
+   worker répond maintenant « nous » (`runtime.getContexts`, onglets qui affichent une page de l'extension) et le panneau se tait.
+   Vaut aussi pour le mode d'emploi.
+3. `chrome.sidePanel.open` (Chrome 116+) : avant, ou s'il refuse, la page dit où cliquer. Le manifeste reste à 114.
+4. Langue par `chrome.i18n.getUILanguage()` ; état épinglé par `chrome.action.getUserSettings()` relu chaque seconde.
+5. Gardes dans `ordre_chargement_probe.js` (ce banc charge l'extension dans un profil neuf : c'est une installation) — ⓐ une page
+   d'accueil et aucune autre, ⓐbis langue, flèche, menu, état épinglé de Chrome, ⓑ le bouton ouvre le panneau, ⓓ le panneau se tait
+   devant elle, ⓒ rien à la mise à jour. ⓒ et ⓓ vus rouges en cassant exprès le code, puis verts.

@@ -12,6 +12,14 @@ function createMenu() {
 chrome.runtime.onInstalled.addListener(createMenu);
 chrome.runtime.onStartup.addListener(createMenu);
 
+/* ⭐ 0.6.62 (16/12/2026) — LA PAGE D'ACCUEIL, UNE fois, à l'INSTALLATION (jamais à une mise à jour ni au redémarrage de Chrome).
+   Mesuré avant : rien ne s'ouvrait, et Chrome n'épingle plus une extension neuve — l'icône Ω restait cachée sous la pièce de
+   puzzle (Rem : « les gens savent pas où cliquer »). `tabs.create` ne demande pas la permission « tabs ». Maquette validée par Rem. */
+chrome.runtime.onInstalled.addListener(function (d) {
+  if (!d || d.reason !== 'install') return;
+  try { chrome.tabs.create({ url: chrome.runtime.getURL('accueil.html') }, function () { void chrome.runtime.lastError; }); } catch (e) {}
+});
+
 // clic sur l'icône de l'extension → ouvre le PANNEAU LATÉRAL (le correcteur "surface propre", F12-style)
 try { chrome.sidePanel && chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(function () {}); } catch (e) {}
 
@@ -107,17 +115,32 @@ try { chrome.tabs.onUpdated.addListener(function (id, ch, tab) { if (ch && ch.st
    tout fait — le texte montré à un lecteur dys se décide dans le panneau, pas dans le service worker.
    ⚠️ Aucune permission nouvelle : `tabs.query` sans la permission « tabs » rend bien l'identifiant
    (l'URL est vide, on ne s'en sert pas), et `tabs.sendMessage` distingue déjà les deux états. */
+/* ⭐ 0.6.62 (16/12/2026) — NOS PROPRES PAGES (accueil, mode d'emploi) n'ont jamais de script de contenu : le panneau y affichait
+   « Cette page ne se recopie pas ici… Recharge-la » (mesuré), faux — recharger n'y change rien. Le service worker répond alors
+   « nous » et le panneau se tait. Reconnues par `runtime.getContexts` (onglets qui affichent une page de l'extension), sans la
+   permission « tabs ». Chrome < 116 (pas de getContexts) : comme avant. */
+function _notrePage(tabId, cb) {
+  try {
+    if (!chrome.runtime.getContexts) return cb(false);
+    chrome.runtime.getContexts({ contextTypes: ['TAB'] }).then(function (cs) {
+      cb((cs || []).some(function (c) { return c.tabId === tabId; }));
+    }, function () { cb(false); });
+  } catch (e) { cb(false); }
+}
 chrome.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
   if (!msg || msg.type !== 'omdys-branche?') return;
   try {
     chrome.tabs.query({ active: true, lastFocusedWindow: true }, function (ts) {
       var t = ts && ts[0];
       if (!t || t.id == null) { try { sendResponse({ branche: null }); } catch (e) {} return; }
-      chrome.tabs.sendMessage(t.id, { type: 'omdys-ping' }, function (rep) {
-        var e = chrome.runtime.lastError;   // « Receiving end does not exist » = aucun script de contenu
-        // ⭐ 10/10/2026 — + « le chargement de la page est-il terminé ? » (`status`, lisible SANS la permission « tabs ») : pendant le
-        // chargement, « pas de script » ne veut rien dire — il arrive à la fin (document_idle), pas avant.
-        try { sendResponse({ branche: !e && !!(rep && rep.branche), charge: t.status === 'complete' }); } catch (x) {}
+      _notrePage(t.id, function (nous) {
+        if (nous) { try { sendResponse({ branche: null, nous: true }); } catch (e) {} return; }
+        chrome.tabs.sendMessage(t.id, { type: 'omdys-ping' }, function (rep) {
+          var e = chrome.runtime.lastError;   // « Receiving end does not exist » = aucun script de contenu
+          // ⭐ 10/10/2026 — + « le chargement de la page est-il terminé ? » (`status`, lisible SANS la permission « tabs ») : pendant le
+          // chargement, « pas de script » ne veut rien dire — il arrive à la fin (document_idle), pas avant.
+          try { sendResponse({ branche: !e && !!(rep && rep.branche), charge: t.status === 'complete' }); } catch (x) {}
+        });
       });
     });
   } catch (e) { try { sendResponse({ branche: null }); } catch (x) {} }

@@ -120,12 +120,7 @@ plus large ; la sonde de précision au produit la donne déjà à **79,5 %** (31
 
 ---
 
-## 3. Deux décisions qui t'attendent
-
-**La page d'accueil de l'extension (16/12/2026) : maquette à valider.** À l'installation, rien ne
-s'ouvre et l'icône reste cachée sous la pièce de puzzle de Chrome. Maquette FR + EN, hors paquet :
-`extension/maquettes/accueil.html` ; ce qu'il faudra régler en l'intégrant :
-`extension/maquettes/ACCUEIL.md`.
+## 3. Une décision qui t'attend
 
 **Les dates du `JOURNAL.md` ont dérivé.** Des entrées portent « 2026-09-14 » et « 2026-09-16 » alors
 que leurs commits datent du **08/09 entre 01:51 et 04:17** (`git log --date=iso`). Résultat : une
