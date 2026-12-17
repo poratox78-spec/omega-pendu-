@@ -127,7 +127,7 @@ run "juge léger : même fichier app ≡ extension, parité navigateur / modèle
 run "textes d'explication (💡 + conseils attendus, anciens textes faux interdits ; couche dys app ≡ ext ; routage de chaque règle ; plus de Stade au correcteur)" node dictee/textes_probe.js
 run "INVENTAIRE du correcteur à jour (règles ext ≡ app, paliers, conseils, tables et qui les lit ; Python débranché)" node dictee/inventaire_correcteur.js --check --sans-python
 run "clé phonétique Python ≡ dys-core ≡ app ≡ app EN (« oeu » : cœur → ker, sœur → ser)" python3 dictee/phonkey_parity_probe.py
-runsh "syntaxe extension (6 fichiers)" "node --check extension/dys-core.js && node --check extension/content.js && node --check extension/background.js && node --check extension/sidepanel.js && node --check extension/micro.js && node --check extension/aide.js"
+runsh "syntaxe extension (7 fichiers)" "node --check extension/dys-core.js && node --check extension/content.js && node --check extension/background.js && node --check extension/sidepanel.js && node --check extension/micro.js && node --check extension/aide.js && node --check extension/accueil.js"
 run "correcteur standalone"         node dictee/correcteur.js
 run "correcteur AUTONOME (bake, 3 mondes)" node dictee/bake_probe.js --check
 run "outil d'édition (pièges monolithe)" python tools/omega_edit.py

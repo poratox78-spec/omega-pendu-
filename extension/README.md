@@ -54,6 +54,14 @@ La même complétion existe dans l'app (panneau « 🩹 Correcteur », **Tab** =
   avec le miroir). Chaque rouge se révoque d'un clic (« annuler » / « réappliquer »). L'orange reste au clic.
   « ✓ Tout corriger » écrit le corrigé dans la zone (réversible par ↩).
 
+## Page d'accueil (0.6.62)
+À l'installation — jamais à une mise à jour —, `background.js` ouvre `accueil.html` : un gros bouton qui ouvre le panneau
+(`chrome.sidePanel.open`, au clic ; avant Chrome 116, la page dit où cliquer), une flèche vers la barre de Chrome, la barre et le
+menu de la pièce de puzzle dessinés, et l'état « épinglé » en direct (`chrome.action.getUserSettings`). Avant elle, rien ne
+s'ouvrait et l'icône restait cachée sous la pièce de puzzle. Français ou anglais selon la langue de Chrome ; en anglais, elle dit
+que le correcteur ne corrige que le français. Sur nos propres pages (accueil, mode d'emploi), le panneau ne dit plus « Recharge-la ».
+Maquette validée par Rem : `maquettes/`. Gardes : `ordre_chargement_probe.js` ⓐ ⓑ ⓒ ⓓ.
+
 ## Lien vers le site
 L'en-tête du panneau porte **🌐 omegapendu.com** (globe seul en panneau étroit) : ouvre le site complet
 (app, dictée, pendu) dans un nouvel onglet. `homepage_url` du manifeste pointe au même endroit.

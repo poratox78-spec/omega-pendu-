@@ -82,7 +82,7 @@ Portées : **ci** = re-vérifié à chaque CI · **locale** = reproductible en l
 | 54 | textes d'explication (💡 + conseils attendus, anciens textes faux interdits ; couche dys app ≡ ext ; routage de chaque règle ; plus de Stade au correcteur) | `node dictee/textes_probe.js` |
 | 55 | INVENTAIRE du correcteur à jour (règles ext ≡ app, paliers, conseils, tables et qui les lit ; Python débranché) | `node dictee/inventaire_correcteur.js --check --sans-python` |
 | 56 | clé phonétique Python ≡ dys-core ≡ app ≡ app EN (« oeu » : cœur → ker, sœur → ser) | `python3 dictee/phonkey_parity_probe.py` |
-| 57 | syntaxe extension (6 fichiers) | `"node --check extension/dys-core.js && node --check extension/content.js && node --check extensio…` |
+| 57 | syntaxe extension (7 fichiers) | `"node --check extension/dys-core.js && node --check extension/content.js && node --check extensio…` |
 | 58 | correcteur standalone | `node dictee/correcteur.js` |
 | 59 | correcteur AUTONOME (bake, 3 mondes) | `node dictee/bake_probe.js --check` |
 | 60 | outil d'édition (pièges monolithe) | `python tools/omega_edit.py` |

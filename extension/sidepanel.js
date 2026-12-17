@@ -648,7 +648,7 @@
     try {
       chrome.runtime.sendMessage({ type: 'omdys-branche?' }, function (r) {
         void chrome.runtime.lastError;
-        if (!mirCb.checked || (r && r.branche === true)) { noBr.hidden = true; return; }
+        if (!mirCb.checked || (r && (r.branche === true || r.nous))) { noBr.hidden = true; return; }   // ⭐ 0.6.62 : « nous » = une page de l'extension (accueil, mode d'emploi), sans script de contenu par nature
         if (!r || r.branche !== false) return;                  // `null` (inconnu) ne montre RIEN
         _brN++;
         if (r.charge === false && _brN < 40) { _brT = setTimeout(demanderBranche, 700); return; }   // page en chargement : attendre
