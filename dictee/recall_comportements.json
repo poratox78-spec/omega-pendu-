@@ -5823,6 +5823,11 @@
 "Les élèves répétent la chanson.",
 "répétent",
 "auto"
+],
+[
+"Il la regarder longtemps.",
+"regarder",
+"vigilance"
 ]
 ],
 "vig": [
@@ -6257,6 +6262,23 @@
 [
 "Ces étés reste mes meilleurs moments.",
 "reste"
+]
+],
+"sans_proposition": [
+[
+"Elle l'a donner à son frère.",
+"donner",
+"donnait"
+],
+[
+"Il l'a manger hier soir.",
+"manger",
+"mangeait"
+],
+[
+"Elle me l'a donner hier.",
+"donner",
+"donnait"
 ]
 ]
 }
