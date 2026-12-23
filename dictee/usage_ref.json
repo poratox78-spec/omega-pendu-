@@ -1,9 +1,9 @@
 {
  "domaines": {
   "pluriels": {
-   "total": 278,
-   "bon": 263,
-   "rouge juste": 168,
+   "total": 280,
+   "bon": 265,
+   "rouge juste": 170,
    "orange juste": 95,
    "mauvais mot": 0,
    "muette": 15
@@ -17,27 +17,27 @@
    "muette": 23
   },
   "ponctuation": {
-   "total": 158,
-   "bon": 121,
+   "total": 161,
+   "bon": 124,
    "rouge juste": 79,
-   "orange juste": 42,
+   "orange juste": 45,
    "mauvais mot": 0,
    "muette": 37
   },
   "conjugaison": {
-   "total": 690,
-   "bon": 662,
-   "rouge juste": 349,
-   "orange juste": 313,
+   "total": 694,
+   "bon": 666,
+   "rouge juste": 350,
+   "orange juste": 316,
    "mauvais mot": 9,
    "muette": 19
   },
   "orthographe": {
    "total": 269,
-   "bon": 261,
+   "bon": 262,
    "rouge juste": 139,
-   "orange juste": 122,
-   "mauvais mot": 3,
+   "orange juste": 123,
+   "mauvais mot": 2,
    "muette": 5
   }
  },
@@ -322,7 +322,7 @@
   "T11#7": "orange juste",
   "T11#8": "rouge juste",
   "T11#9": "muette",
-  "T11#10": "mauvais mot",
+  "T11#10": "orange juste",
   "T11#11": "rouge juste",
   "T11#12": "orange juste",
   "T11#13": "rouge juste",
@@ -1852,6 +1852,15 @@
   "T194#4": "rouge juste",
   "T194#5": "orange juste",
   "T194#6": "orange juste",
-  "T194#7": "rouge juste"
+  "T194#7": "rouge juste",
+  "T195#0": "orange juste",
+  "T195#1": "orange juste",
+  "T195#2": "orange juste",
+  "T195#3": "rouge juste",
+  "T195#4": "orange juste",
+  "T195#5": "orange juste",
+  "T195#6": "rouge juste",
+  "T195#7": "orange juste",
+  "T195#8": "rouge juste"
  }
 }

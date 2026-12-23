@@ -1477,3 +1477,15 @@ Les enfants {on|ont|G} construit un igloo derrière la maison.
 Notre guide nous {montres|montre|C} les traces d'un chamois.
 Dernier soir : tout le monde {danses|danse|C} dans le salon.
 Les {skieur|skieurs|N} fatigués mais heureux.
+=== T195 résolutions de début d'année écrites dans un carnet
+Cette année, je pourrais peut-être {arrêté|arrêter|C} les sodas le soir.
+Avec Inès, nous allons {peut être|peut-être|P} nous inscrire à la piscine.
+Je {voudrai|voudrais|C} lire un roman par mois, même court.
+Mes vieux {cahier|cahiers|N} de dessin méritent mieux qu'un carton.
+Mon parrain a {peut être|peut-être|P} raison : je me couche trop tard.
+Je dois peut-être ranger mon bureau avant de commencer.
+Ma sœur veut partir tôt et {peut être|peut-être|P} rentrer à pied.
+Les bonnes {résolution|résolutions|N} tiennent rarement jusqu'en mars.
+Il faudrait peut-être afficher cette liste sur la porte du frigo.
+Ces promesses, je les {tiendrait|tiendrai|C|tiendrais} cette fois.
+Papa pense que je vais {abandonné|abandonner|C} avant la fin du mois.
