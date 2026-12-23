@@ -1169,7 +1169,45 @@
 "Nous partons le trois août.",
 "Il a musé toute la journée.",
 "Nous avons visité le musée.",
-"Ce musée est fermé le mardi."
+"Ce musée est fermé le mardi.",
+"Les enfants vont peut-être manger dehors ce soir.",
+"Le voisin peut peut-être nous prêter son échelle.",
+"Ma mère l'avait peut-être rangé dans le tiroir du bureau.",
+"Tu l'as peut-être rangé dans le tiroir du bureau.",
+"Il faudrait peut-être arroser les tomates ce soir.",
+"Tu devrais peut-être ranger ta chambre.",
+"Nous allons peut-être déménager au printemps.",
+"Vous pouvez peut-être décaler le rendez-vous.",
+"Ils veulent peut-être visiter le château.",
+"Elle doit peut-être signer le bail avant lundi.",
+"Mes parents vont peut-être louer une barque pour la journée.",
+"Ma nièce va peut-être garder le chat de la voisine.",
+"Peut-être gonfler les pneus dès ce soir.",
+"Ma sœur veut partir tôt et peut-être rentrer à pied.",
+"Ce qu'il raconte peut être vrai.",
+"Tout ce qui brille peut être de l'or.",
+"La vitamine A peut être utile en hiver.",
+"Un as peut être joué à tout moment de la partie.",
+"Le jouet que tu as peut être prêté à ta voisine.",
+"Le quartier où il va peut être dangereux la nuit.",
+"Celui qui vient peut être un ami de la famille.",
+"Ce meuble peut être démonté sans outil.",
+"Une erreur peut être corrigée en une minute.",
+"La porte du garage peut être fermée à clé.",
+"Son aura peut être ressentie dans toute la salle.",
+"L'aura du vieux phare peut être aperçue depuis la plage.",
+"Savoir comment il va peut être rassurant pour ses parents.",
+"Le texte traduit peut être relu par un collègue.",
+"Le dossier transmis peut être complété plus tard.",
+"Le délai prescrit peut être prolongé d'un mois.",
+"Un mot mal dit peut être blessant.",
+"La marche du matin peut être longue.",
+"Le mot « va » peut être remplacé par un autre verbe.",
+"L'as de pique peut être joué en dernier.",
+"Peut être utilisé sans pile.",
+"Peut être dangereux pour les enfants.",
+"Il arrive tard et peut être fatigué.",
+"Le vélo est léger et peut être porté d'une main."
 ],
 "elide": [
 [
@@ -5101,6 +5139,206 @@
 "Un musé gratuit ouvre demain.",
 "musé",
 "musée"
+],
+[
+"Mon frère a peut être oublié ses clés sur la table.",
+"peut",
+"peut-être"
+],
+[
+"Tu as peut être raison de partir plus tôt.",
+"peut",
+"peut-être"
+],
+[
+"Nous avons peut être assez de farine pour le gâteau.",
+"peut",
+"peut-être"
+],
+[
+"Ils sont peut être partis en vacances sans prévenir.",
+"peut",
+"peut-être"
+],
+[
+"Le plombier pourrait peut être essayer une autre clé.",
+"peut",
+"peut-être"
+],
+[
+"Ma sœur va peut être prendre le bus demain matin.",
+"peut",
+"peut-être"
+],
+[
+"Le train était peut être en retard hier soir.",
+"peut",
+"peut-être"
+],
+[
+"Ma mère l'avait peut être rangé dans le tiroir du bureau.",
+"peut",
+"peut-être"
+],
+[
+"Mon cousin viendra peut être dimanche après le repas.",
+"peut",
+"peut-être"
+],
+[
+"Le facteur passera peut être vers midi.",
+"peut",
+"peut-être"
+],
+[
+"Il faudrait peut être gonfler la roue du vélo.",
+"peut",
+"peut-être"
+],
+[
+"Les enfants vont peut être manger dehors ce soir.",
+"peut",
+"peut-être"
+],
+[
+"Tu aurais peut être dû prendre un parapluie.",
+"peut",
+"peut-être"
+],
+[
+"Il y avait peut être du verglas sur le pont.",
+"peut",
+"peut-être"
+],
+[
+"Tu devrais peut être appeler le plombier.",
+"peut",
+"peut-être"
+],
+[
+"Elle voudra peut être goûter la tarte.",
+"peut",
+"peut-être"
+],
+[
+"Il aura peut être fini avant la nuit.",
+"peut",
+"peut-être"
+],
+[
+"Il prend peut être le train de sept heures.",
+"peut",
+"peut-être"
+],
+[
+"Elle arrive peut être par la route du lac.",
+"peut",
+"peut-être"
+],
+[
+"On dit peut être beaucoup de bien de ce film.",
+"peut",
+"peut-être"
+],
+[
+"Il ne mange peut être jamais le matin.",
+"peut",
+"peut-être"
+],
+[
+"Je l'apporte peut être jeudi à l'atelier.",
+"peut",
+"peut-être"
+],
+[
+"Les voisins rentreront peut être dimanche.",
+"peut",
+"peut-être"
+],
+[
+"Le voisin peut peut être nous prêter son échelle.",
+"peut",
+"peut-être"
+],
+[
+"Si le pneu est à plat le garagiste doit peut être regonfler la roue.",
+"peut",
+"peut-être"
+],
+[
+"Quand il fait beau les enfants vont peut être déjeuner au jardin.",
+"peut",
+"peut-être"
+],
+[
+"LE VOISIN VA PEUT ETRE VENIR DEMAIN",
+"PEUT",
+"PEUT-ÊTRE"
+],
+[
+"Peut être gonfler les pneus dès ce soir.",
+"peut",
+"Peut-être"
+],
+[
+"Il faut ranger le garage et peut être repeindre la porte.",
+"peut",
+"peut-être"
+],
+[
+"Ma sœur veut partir tôt et peut être rentrer à pied.",
+"peut",
+"peut-être"
+],
+[
+"Demain, peut être marcher jusqu'au lac.",
+"peut",
+"peut-être"
+],
+[
+"Tu l'as peut être rangé dans le tiroir du bureau.",
+"peut",
+"peut-être"
+],
+[
+"Je l'ai peut être posé sur l'étagère du haut.",
+"peut",
+"peut-être"
+],
+[
+"Tu n'as peut être rien vu sur le panneau.",
+"peut",
+"peut-être"
+],
+[
+"Je n'ai peut être jamais fermé la fenêtre du salon.",
+"peut",
+"peut-être"
+],
+[
+"Il l'aura peut être terminé avant midi.",
+"peut",
+"peut-être"
+],
+[
+"Mon frère a peut être manger trop vite ce midi.",
+"manger",
+"mangé"
+],
+[
+"Sa cousine a peut être oublier son écharpe.",
+"oublier",
+"oublié"
+],
+[
+"Elles vont peut être trouvé la réponse demain.",
+"trouvé",
+"trouver"
+],
+[
+"Ce plat peut être manger froid.",
+"manger",
+"mangé"
 ]
 ],
 "palier": [
@@ -5828,6 +6066,16 @@
 "Il la regarder longtemps.",
 "regarder",
 "vigilance"
+],
+[
+"Les enfants vont peut être manger dehors ce soir.",
+"peut",
+"vigilance"
+],
+[
+"Mon frère a peut être oublié ses clés sur la table.",
+"peut",
+"vigilance"
 ]
 ],
 "vig": [
@@ -6262,6 +6510,22 @@
 [
 "Ces étés reste mes meilleurs moments.",
 "reste"
+],
+[
+"Les enfants vont peut être manger dehors ce soir.",
+"manger"
+],
+[
+"Peut être gonfler les pneus dès ce soir.",
+"gonfler"
+],
+[
+"Je crois que les voisins vont peut être déménager.",
+"déménager"
+],
+[
+"Si le temps le permet les enfants vont peut être louer un vélo.",
+"louer"
 ]
 ],
 "sans_proposition": [
@@ -6279,6 +6543,16 @@
 "Elle me l'a donner hier.",
 "donner",
 "donnait"
+],
+[
+"Je crois que les voisins vont peut être déménager.",
+"peut",
+"pouvoir"
+],
+[
+"Elle dit que son frère a peut être oublié le rendez-vous.",
+"peut",
+"pu"
 ]
 ]
 }
