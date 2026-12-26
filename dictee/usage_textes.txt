@@ -1501,3 +1501,15 @@ Monsieur Hervé, lui, {repare|répare|O} les vélos des enfants dans la cour.
 Quand un colis arrive, sa femme et lui {previennent|préviennent|O} le voisin par un petit mot.
 L'an prochain, ils {prendrons|prendront|C} leur retraite en Bretagne.
 Toute la résidence {espèrent|espère|C} qu'ils reviendront nous voir.
+=== T197 résumé d'un film d'aventure pour le ciné-club du collège
+Le film raconte le voyage de deux sœurs à travers le désert.
+Au début, {elle|elles|N} prennent un vieux bus rouge jusqu'à la frontière.
+Leur guide s'appelle Noé : il connaît chaque piste et chaque puits.
+Le soir, {il|ils|N} montent le camp près d'une source.
+Sur la carte, il {manquent|manque|C} trois villages entiers.
+Avec son chameau, la plus jeune {trouvent|trouve|C} un passage entre les dunes.
+Une tempête arrive et les {tente|tentes|N} s'envolent.
+Les deux sœurs {continu|continuent|C} à pied pendant deux jours.
+À la fin, {elle|elles|N} retrouvent leur père dans un petit port.
+Les décors sont {magnifique|magnifiques|N} et la musique reste en tête.
+J'ai {adorer|adoré|C} ce film, même si la fin est un peu triste.

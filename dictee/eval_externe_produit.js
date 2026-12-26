@@ -13,6 +13,8 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const D = require(path.join(ROOT, 'extension', 'charger_node.js'))({ ext: path.join(ROOT, 'extension') });
 const { cases } = require('./corpus_externe.json');
+// Liste n° 698 (26/12/2026) : le cas « Elle nettoie la table » est devenu « On nettoie la table ». Après « il » ou « elle », un verbe au pluriel muet a deux
+// réparations (le pronom est proposé en orange) ; après « on », le singulier du verbe reste la seule : le cas garde son verbe et son mot neuf.
 const PLANCHER = 26;   // détection ET correction : 25 à la pose (22/10/2026), 26 depuis la ligne 139 (23/10) — monter, jamais descendre
 const deacc = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 const lo = (s) => deacc(String(s).toLowerCase());

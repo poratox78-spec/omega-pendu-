@@ -1,12 +1,12 @@
 {
  "domaines": {
   "pluriels": {
-   "total": 281,
-   "bon": 266,
-   "rouge juste": 170,
-   "orange juste": 96,
+   "total": 286,
+   "bon": 270,
+   "rouge juste": 171,
+   "orange juste": 99,
    "mauvais mot": 0,
-   "muette": 15
+   "muette": 16
   },
   "grammaire": {
    "total": 413,
@@ -25,11 +25,11 @@
    "muette": 37
   },
   "conjugaison": {
-   "total": 699,
-   "bon": 671,
-   "rouge juste": 354,
-   "orange juste": 317,
-   "mauvais mot": 9,
+   "total": 703,
+   "bon": 674,
+   "rouge juste": 356,
+   "orange juste": 318,
+   "mauvais mot": 10,
    "muette": 19
   },
   "orthographe": {
@@ -1870,6 +1870,15 @@
   "T196#5": "muette",
   "T196#6": "orange juste",
   "T196#7": "rouge juste",
-  "T196#8": "orange juste"
+  "T196#8": "orange juste",
+  "T197#0": "rouge juste",
+  "T197#1": "orange juste",
+  "T197#2": "rouge juste",
+  "T197#3": "orange juste",
+  "T197#4": "muette",
+  "T197#5": "mauvais mot",
+  "T197#6": "orange juste",
+  "T197#7": "orange juste",
+  "T197#8": "rouge juste"
  }
 }
