@@ -33643,6 +33643,53 @@ function svReads(w){if(w.toLowerCase()==='debout')return[];   /* ⭐ 20/10/2026 
      « et / ni / ou », lui-même précédé d'un pronom tonique (moi, toi, lui, eux, elle…) → sujet pluriel, abstention. « il dort et elle
      mangent » reste corrigé (un verbe, pas un tonique, avant « et »). Miroir Python _coord_tonique. */
   var _CT_CLIT={__proto__:null,ne:1,n:1,me:1,te:1,se:1,le:1,la:1,les:1,lui:1,leur:1,y:1,en:1},_CT_TON={__proto__:null,moi:1,toi:1,lui:1,elle:1,eux:1,elles:1,nous:1,vous:1};
+  /* ⭐ liste n° 699 — LE PRONOM DEVANT LE VERBE N'EST PAS LE SUJET À LUI SEUL. Deux cas, sur du français juste que le moteur abîmait d'office :
+     (1) il ferme un sujet à plusieurs têtes (« Mon frère et elle partent », « Ni le maire ni elle ne répondent ») : « et », « ou », « ni » juste avant le pronom, et aucun
+         verbe conjugué entre le début de la proposition et ce mot (« Le chat dort et elle mangent » reste corrigé : un verbe précède « et ») ;
+     (2) « elle » ou « elles » suit une préposition, et le sujet vient après le verbe (« Chez elle vivent trois chats », « Autour d'elle dansent des enfants »). Derrière
+         « devant, derrière, après, avant, depuis », qui sont aussi des adverbes, il faut qu'un groupe du nombre du verbe suive le verbe (« Devant elle passent des
+         camions » ; « Après elle rangent la table » reste corrigé).
+     k : la place du pronom ; v : celle du verbe ou de l'auxiliaire ; cutJ : la borne de proposition quand l'appel vient du juge (ses mots, ponctuation comprise) ;
+     pp : l'appel vient de la règle du participe (là, « ils » et « elles » comptent aussi dans le cas 1 : « Paul et elles sont arrivés »). */
+  var _PREP699={__proto__:null},_PADV699={__proto__:null},_DPL699={__proto__:null},_DSG699={__proto__:null};
+  'chez avec sans pour contre envers parmi selon malgre sur sous vers par entre de'.split(' ').forEach(function(w){_PREP699[w]=1;});
+  'devant derriere apres avant depuis'.split(' ').forEach(function(w){_PADV699[w]=1;});
+  'les des ses mes tes nos vos leurs ces plusieurs quelques certains certaines tous toutes deux trois quatre cinq six sept huit dix'.split(' ').forEach(function(w){_DPL699[w]=1;});
+  'un une le la son sa mon ma ton ta ce cet cette notre votre chaque'.split(' ').forEach(function(w){_DSG699[w]=1;});
+  function _vFini699(T,j,tg){   /* T[j] est-il un verbe CONJUGUÉ ? L'étiquette le dit, ou le dictionnaire ne connaît ce mot que comme verbe, ou son pronom sujet le précède ; un verbe derrière son élision compte aussi (« j'appelle », « n'arrive », « c'est »). */
+    var lw=T[j].toLowerCase().replace(/[’ʼ]/g,"'"),el=/^[jnmtsc]'(.+)$/.exec(lw),r=svReads(el?el[1]:lw),q,fin=false;if(!r.length||_isInfinitive(el?el[1]:T[j]))return false;
+    for(q=0;q<r.length;q++)if(/^(ind|sub|cnd|imp)/.test(String(r[q][1]))){fin=true;break;}
+    if(!fin)return false;
+    if(el)return true;
+    if(tg&&(tg[j]==='VERB'||tg[j]==='AUX'))return true;
+    if((_spos(lw)||'')==='V')return true;
+    return j>=1&&!!SUBJ_PRON[deacc(T[j-1].toLowerCase())];}
+  function _pasSujet699(T,k,v,cutJ,pp){if(k<1||k>=T.length)return false;
+    var cut=cutJ||function(q){return !!(_SEG&&_SEG.bb&&q<_SEG.bb.length&&_SEG.bb[q]);},s=deacc(T[k].toLowerCase()).replace(/[’ʼ]/g,"'"),j;
+    if(s==="d'elle"||s==="d'elles")return true;   /* « autour d'elle », « près d'elles » : « de » + pronom, jamais un sujet */
+    if(s!=='il'&&s!=='elle'&&s!=='ils'&&s!=='elles')return false;
+    if(cut(k))return false;   /* une ponctuation juste avant : le pronom ouvre sa proposition (« Chez elle, elle prépare… ») */
+    var cw=T[k-1].toLowerCase(),c=deacc(cw);
+    if(c==='et'||c==='ni'||cw==='ou'){if(k<2)return false;
+      if(!pp&&(s==='ils'||s==='elles'))return false;   /* « … et elles » + un verbe au singulier : le pluriel est juste dans les deux lectures, la règle du verbe le rend (pour le participe, pp, le genre reste en doute) */
+      var p2=deacc(T[k-2].toLowerCase()).replace(/[’ʼ]/g,"'"),e2=_ELIDED_PRON.exec(p2);if(e2)p2=deacc(e2[1]);
+      if(p2==='il'||p2==='elle'||p2==='ils'||p2==='elles')return true;   /* « il ou elle », « qu'il ou elle » : deux pronoms sujets liés */
+      var lo=0,pb=(!cutJ&&_SEG)?_SEG.pb:null,tg=cutJ?null:posTags(T);
+      for(j=k-2;j>0;j--)if(cut(j)||(pb&&j<pb.length&&pb[j])){lo=j;break;}   /* la borne posée sur le mot de liaison lui-même ne compte pas */
+      for(j=lo;j<k-1;j++)if(_vFini699(T,j,tg))return false;   /* un verbe conjugué avant : deux propositions */
+      return true;}
+    if(s==='elle'||s==='elles'){
+      if(cw==='à'||(_PREP699[c]&&!(c==='sur'&&k>=2&&deacc(T[k-2].toLowerCase())==='bien')))return true;   /* pas « bien sur elle… » : « bien sûr » écrit sans accent */
+      if(_PADV699[c]){var D=s==='elle'?_DPL699:_DSG699;
+        for(j=v+1;j<T.length&&j<=v+3;j++){if(cut(j))break;var dj=deacc(T[j].toLowerCase()).replace(/[’ʼ]/g,"'");if(D[dj]||(s==='elles'&&/^l'/.test(dj)))return true;}}}
+    return false;}
+  function _sujAilleurs699(T,i){var k=i-1;while(k>=0&&_CT_CLIT[deacc(T[k].toLowerCase()).replace(/['’]$/,'')])k--;return k>=1&&_pasSujet699(T,k,i);}
+  function _jugeSuj699(tr,p,w,m){   /* ⭐ liste n° 699 : dans ces cas-là, le juge ne propose pas l'autre nombre du même verbe (« mon chien et elle restent » → « reste ») */
+    var a=svReads(String(w).toLowerCase()),b=svReads(String(m).toLowerCase()),x,y,ok=false;
+    for(x=0;x<a.length&&!ok;x++)for(y=0;y<b.length;y++)if(a[x][0]===b[y][0]&&a[x][1]===b[y][1]&&a[x][2]==='3'&&b[y][2]==='3'&&a[x][3]!==b[y][3]){ok=true;break;}
+    if(!ok)return false;
+    var T2=tr.t.map(function(t){return String(t.m||'');}),k=p-1;while(k>=0&&_CT_CLIT[deacc(T2[k].toLowerCase()).replace(/['’]$/,'')])k--;
+    return k>=1&&_pasSujet699(T2,k,p,function(q){return q>=1&&q<=T2.length&&/^[.!?…:;,()«»"]+$/.test(T2[q-1]);});}
   function _coordTonique(T,i){var k=i-1;while(k>=0&&_CT_CLIT[deacc(T[k].toLowerCase()).replace(/['’]$/,'')])k--;if(k<2)return false;
     var s=deacc(T[k].toLowerCase());if(s!=='il'&&s!=='elle'&&s!=='ils'&&s!=='elles')return false;
     var c=deacc(T[k-1].toLowerCase());return (c==='et'||c==='ni'||c==='ou')&&!!_CT_TON[deacc(T[k-2].toLowerCase())];}
@@ -33656,7 +33703,7 @@ function svReads(w){if(w.toLowerCase()==='debout')return[];   /* ⭐ 20/10/2026 
     if(_dsv==='sais'||_dsv==='sait'){if(b2Cadre(i))return null;   // le JUGE B2 a tranché « s'est » ici → l'accord se tait (sinon il ressuscite sais→sait sur la mauvaise lecture — le renforcement vu sur ASEI texte4)
       var _js=i+1;while(_js<T.length&&_js<=i+3&&_ppmid(T,_js))_js++;
       if(_js<T.length&&(_isPpl(T[_js])||_SAIS_PPU[deacc(T[_js].toLowerCase())]))return null;}   // sais/sait + PARTICIPE = frame « s'est » (l'orange saisVig parle) — corriger l'accord ici écrivait « il sait tromper » (conflit lu à la carto) ; coût 0 sur correct (l'accord 3s passe déjà)
-var pn=svSubject(T,i);if(!pn)return null;if(_coordTonique(T,i))return null;var per=pn[0],nb=pn[1];
+var pn=svSubject(T,i);if(!pn)return null;if(_coordTonique(T,i)||_sujAilleurs699(T,i))return null;/* liste n° 699 */var per=pn[0],nb=pn[1];
     if(per==='3'&&nb==='s'&&_V3PL_SURE[deacc(T[i].toLowerCase())]){var _pp=i>0?deacc(T[i-1].toLowerCase()):'';if((_pp==='ne'||_pp==='n')&&i>1)_pp=deacc(T[i-2].toLowerCase());var _me2=_ELIDED_PRON.exec(_pp);if(_me2)_pp=deacc(_me2[1]);if(_pp==='il'||_pp==='elle')return null;}   /* ⭐ 11/09/2026 : pronom ÉLIDÉ (« lorsqu'il sont évincés ») — même garde. Miroir Python. */   // « il/elle » + verbe SÛR 3pl → le « s » MUET de ils/elles est tombé → rIlIls fixe le PRONOM (pas le verbe → « ils est »)
     if(deacc(T[i].toLowerCase())==='peut'&&i+1<T.length&&deacc(T[i+1].toLowerCase())==='etre')return null;   // « peut-être » (adverbe)
     if(svAgrees(reads,per,nb))return null;
@@ -34100,7 +34147,7 @@ var pn=svSubject(T,i);if(!pn)return null;if(_coordTonique(T,i))return null;var p
   function rIlIls(T,i){var _el=_ELIDED_PRON.exec(T[i].toLowerCase()),lw=_el?deacc(_el[1]):deacc(T[i].toLowerCase());if(lw!=='il'&&lw!=='elle')return null;   /* ⭐ 11/09/2026 : pronom ÉLIDÉ (« lorsqu'il sont » → lorsqu'ils). Miroir Python. */   // AUDIBILITÉ sur le SUJET : « il/elle » + verbe SÛR 3pl → le « s » de ils/elles est MUET (le dys le lâche), le verbe audible est fiable → corriger le PRONOM. « il sont »→« ils sont ». FP=0 (« il+verbe-3pl » n'existe pas en correct). Miroir Python.
     if(i>0&&(['et','ou','ni'].indexOf(deacc(T[i-1].toLowerCase()))>=0||T[i-1].indexOf(',')>=0))return null;   // sujet COORDONNÉ (« il et elle sont ») → pluriel déjà correct
     var j=i+1;if(j<T.length&&(deacc(T[j].toLowerCase())==='ne'||deacc(T[j].toLowerCase())==='n'))j++;   // « il ne sont pas »
-    if(j>=T.length||!_V3PL_SURE[deacc(T[j].toLowerCase())])return null;
+    if(j>=T.length||!_V3PL_SURE[deacc(T[j].toLowerCase())])return null;if(_pasSujet699(T,i,j))return null;/* liste n° 699 : « Chez elle sont arrivés deux colis » — le sujet vient après le verbe, le pronom ne prend pas de « s » */
     var _s=lw==='il'?'ils':'elles';return _el?T[i].slice(0,T[i].length-_el[1].length)+_s:ckeepcase(T[i],_s);}
   // « le pronom PLURIEL est révélateur » (Rem) : ils/elles + verbe mal conjugué ABSENT du lexique (« elles sente ») →
   // le pluriel présent finit en -ent ; si (radical+ent) est une forme 3p CONFIRMÉE, on corrige. FP=0 (cf. correcteur_probe.rule_accord_sv_recover).
@@ -35181,6 +35228,7 @@ if(_nomAppose(T,i))return null;   // ⭐ 14/10/2026 (liste n° 20)
     if(info&&sk>=0&&_entre421(T,sk))info=/e$/.test(deacc(T[sk-2].toLowerCase()))?['s','f']:['s','m'];   // liste n° 421 : « chacune d'entre elles est rangée » — le sujet est
     // « chacune » (singulier ; féminin si le quantifieur finit par -e : chacune, aucune, l'une, une seule), pas « elles »
     if(!info&&a>=1){var _mel=_ELIDED_PRON.exec(T[a-1].toLowerCase());if(_mel){info=PPE_SUBJ[deacc(_mel[1])];sk=a-1;}}   // pronom élidé avant l'aux : le LIRE — il porte personne+genre+nombre (« Je crois qu'elle est parti »→partie ; mesuré muet 30/08/2026). qu'on/qu'vous → absent de PPE_SUBJ → prudence ci-dessous. Miroir Python.
+    if(info&&sk>=0&&sk<a&&!_entre421(T,sk)&&_pasSujet699(T,sk,a,null,true))return null;   /* liste n° 699 : « Paul et elle sont arrivés », « Chez elle sont arrivés deux colis » — ce pronom n'est pas le sujet à lui seul */
     if(!info){                                                                   // pas de sujet PRONOM → sujet NOM via le VRAI PARSEUR (miroir rule_pp_etre : mots-écrans sautés, coordination/inf/PP → abstention)
       if(a>=1&&_elidKind(T[a-1])==='pron'&&!(/^d['’][a-zà-ÿœ]{2,}$/i.test(T[a-1])&&!/^d['’](eux|elle|elles|il|ils|on|en|y)$/i.test(T[a-1])&&!(a>=2&&_COLL_HEAD[deacc(T[a-2].toLowerCase()).replace(/[sx]$/,'')])))return null;   /* ⭐ 08/11/2026 (liste n° 444) :
          « Une réunion d'accueil est prévu », « La porte d'entrée est fermé » passaient sans marque — « d'accueil » devant l'auxiliaire était
@@ -35371,7 +35419,7 @@ function _npSubject(T,tg,a){if(_tempsPl630(T,a))return null;if(deacc(String(T[a]
     if(_SEG&&(a-1)<_SEG.hy.length&&_SEG.hy[a-1])return null;
     var auxNum=PPE_AUXP[deacc(T[a].toLowerCase())]?'p':'s';
     var epi=_adjEstem(lw)!==null;
-    var sp=deacc(T[a-1].toLowerCase()),gender,num;
+    var sp=deacc(T[a-1].toLowerCase()),gender,num;if((sp==='il'||sp==='elle'||sp==='ils'||sp==='elles')&&_pasSujet699(T,a-1,a,null,true))return null;/* liste n° 699 : « s'il ou elle était présent » — l'adjectif ne prend pas le genre de ce seul pronom */
     if(sp==='il'||sp==='elle'||sp==='ils'||sp==='elles'){gender=(sp==='elle'||sp==='elles')?'f':'m';num=(sp==='ils'||sp==='elles')?'p':'s';}
     else{var subj=_npSubject(T,tg,a);if(!subj)return null;num=subj.n;gender=subj.g;var _sg199=gender;if(gender==='?'){if(!epi)return null;gender='m';}}
     if(ADJP[d][0]==='f'&&(sp==='il'||sp==='ils'||_sg199==='m'))return null;   // ⭐ 28/10/2026 (liste n° 199) : « ils sont fière » → pas « fières » en rouge ; l'orange genreAttrVig propose « fiers ? »
@@ -35930,7 +35978,7 @@ function _npSubject(T,tg,a){if(_tempsPl630(T,a))return null;if(deacc(String(T[a]
     if(i>0&&w.charAt(0)!==w.charAt(0).toLowerCase()&&!(_SEG&&_SEG.bb&&i<_SEG.bb.length&&_SEG.bb[i]))return null;   // ⭐ 12/10/2026 (conjugaison 2) : un nom propre au milieu de la phrase n'est pas le verbe (« Marguerite Duras ») — miroir Python
     if(_SEG&&_SEG.hy&&i<_SEG.hy.length&&_SEG.hy[i])return null;   // ⭐ 11/10/2026 : mot collé par un trait d'union (« les villes du sud-est sont » : « est » n'est pas le verbe) — miroir Python
     if(_SEG&&_SEG.hy&&i+1<T.length&&i+1<_SEG.hy.length&&_SEG.hy[i+1]&&/^(vous|nous|ils|elles|il|elle|on|je|tu|t)$/.test(deacc(T[i+1].toLowerCase())))return null;   /* ⭐ 27/10/2026 (liste n° 197) : « Quelles fleurs aimez-vous ? » — sujet INVERSÉ collé par le trait d'union : rien */
-    if(_coordTonique(T,i))return null;   // ⭐ 11/10/2026 (lot 11) : « Lui et elle viennent » — sujet coordonné, miroir Python
+    if(_coordTonique(T,i)||_sujAilleurs699(T,i))return null;   // ⭐ 11/10/2026 (lot 11) : « Lui et elle viennent » — sujet coordonné ; liste n° 699 : un nom avant « et », ou le pronom après une préposition
     if(_locAnt232(T,i))return null;if(i>=2&&/^(plus|moins)$/.test(deacc(T[i-1].toLowerCase()))&&NUM_DET[T[i-2].toLowerCase()]!==undefined)return null;   /* ⭐ 31/10/2026 (liste n° 238) : « les plus fréquentes sont » : superlatif, l'adjectif n'est pas le verbe fréquenter */
     var lw=w.toLowerCase(),dl=deacc(lw),k;
     if(lw.indexOf("j'")===0&&lw.length>3&&lw.indexOf("'")===lw.lastIndexOf("'")&&/^[a-zà-ÿœ]+$/.test(lw.slice(2))&&!FULL_AUX[deacc(lw.slice(2))]){   /* être/avoir élidés (« j'est ») = famille j'est/j'ai, silence voulu */var _Tj=T.slice(0,i).concat(['je',w.slice(2)],T.slice(i+1)),_rj=sujFlexVig(_Tj,i+1);return _rj?(/^[aeiouyéèêëàâîïôöûüh]/i.test(_rj)?w.slice(0,2)+_rj:(w.charAt(0)==='J'?'Je ':'je ')+_rj):null;}   /* ⭐ 12/09/2026 : « j'admet que » → j'admets — pronom ÉLIDÉ dans le token, relu sur « je + verbe » (liste virtuelle, un pas). Miroir Python rule_sujet_flexion. */
@@ -39052,7 +39100,7 @@ function spellUnknown(tok,atStart,T,idx){
       if(tg[j]!=='ADV')return null;}
     if(a<1)return null;
     var pvw=T[a-1].toLowerCase();if(deaccS(pvw)==='se'||pvw.indexOf("'")>=0)return null;if((deaccS(pvw)==='nous'||deaccS(pvw)==='vous')&&a>=2&&deaccS(T[a-2].toLowerCase())===deaccS(pvw)&&(PP_COD_STOP[dd]||/^(ecrit|dit|demande|promis|permis|jure|souhaite|donne)$/.test(dd)))return null;   // ⭐ 12/10/2026 (conjugaison 9) : « vous vous êtes parlé » — réfléchi complément INDIRECT, participe invariable
-    var fem=false,_pr=false;for(var k=a-1;k>=0&&k>=a-4;k--){var dk=deaccS(T[k].toLowerCase());if(dk==='elles'){fem=true;_pr=true;break;}if(dk==='ils'){_pr=true;break;}}
+    var fem=false,_pr=false;for(var k=a-1;k>=0&&k>=a-4;k--){var dk=deaccS(T[k].toLowerCase());if(dk==='elles'){fem=true;_pr=true;break;}if(dk==='ils'){_pr=true;break;}}if(_pr&&_pasSujet699(T,k,a,null,true))return null;/* liste n° 699 : « Paul et elles sont arrivés » — le sujet entier n'a pas le genre du pronom */
     /* ⭐ LE GENRE DU SUJET NOMINAL (11/09/2026, chantier « les fleurs sont fané » → fanés) : cette règle ne lisait le genre que sur un
        « elles »/« ils » LITTÉRAL et retombait au MASCULIN partout ailleurs — une proposition fausse sur une vraie faute, là où la
        grammaire se tait. Le parseur de sujet existe (_npSubject : déterminant + nom-tête, saute les PP « de la maison », s'abstient
@@ -40293,7 +40341,7 @@ function spellUnknown(tok,atStart,T,idx){
       if(w.toLowerCase()==='plus'&&deacc(String(x.m).toLowerCase())==='plu'&&p+2<tr.t.length&&deacc(String(tr.t[p+1].m||'').toLowerCase())==='a'&&_isInfinitive(String(tr.t[p+2].m||'')))continue;   /* liste n° 489 : « il a plus à perdre » — « plus à » + infinitif est l'adverbe : le juge proposait « plu » */   /* ⭐ 09/11/2026 (liste n° 445) : « La salle était pleine dès vingt heures »
          recevait « de ». Devant un nombre, un déterminant, « lors », « que », un jour ou un mois, « dès » écrit avec son accent est juste : gardé
          103 fois sur 103 dans les textes dys. Devant un nom nu (« loin dès bords »), le juge garde la main. */
-      if(_tait618(tr,p,w,x.m))continue;   /* liste n° 618 */if(_jugeAdv694(tr,p,w,x.m))continue;   /* liste n° 694 */
+      if(_tait618(tr,p,w,x.m))continue;   /* liste n° 618 */if(_jugeAdv694(tr,p,w,x.m))continue;   /* liste n° 694 */if(_jugeSuj699(tr,p,w,x.m))continue;   /* liste n° 699 */
       if(/^[A-ZÀ-Þ]/.test(w)){var pv=p>0?tr.t[p-1].m:'';if(p>0&&!/^[.!?…:]$/.test(pv))continue;}
       var _m584=_vous584(text,tr,p,w,x.m)||_plur628(text,tr,p,w,x.m);out.push({i:tk.k,word:w,sugg:ckeepcase(w,_m584||x.m),name:'choix du mot à vérifier',tier:'vigilance',juge:1,marge:x.d});}});   /* liste n° 584 : impératif au « vous » dans un texte au « vous » */
     return out;}

@@ -1489,3 +1489,15 @@ Les bonnes {résolution|résolutions|N} tiennent rarement jusqu'en mars.
 Il faudrait peut-être afficher cette liste sur la porte du frigo.
 Ces promesses, je les {tiendrait|tiendrai|C|tiendrais} cette fois.
 Papa pense que je vais {abandonné|abandonner|C} avant la fin du mois.
+=== T196 portrait des gardiens d'un immeuble pour le journal de la résidence
+Depuis douze ans, Monsieur Hervé et elle tiennent la loge du bâtiment B.
+Chaque matin, son mari et elle {sorte|sortent|C} les poubelles avant sept heures.
+Autour d'elle tournent toujours quelques enfants du quartier.
+Les {habitant|habitants|N} lui confient volontiers un double de leurs clés.
+Elle {connais|connaît|C} le prénom de chaque chat de l'escalier.
+Chez elle sèchent des bouquets de lavande {offert|offerts|G} par les voisins.
+Le samedi, sa nièce et elle {prépare|préparent|C} un café pour les nouveaux locataires.
+Monsieur Hervé, lui, {repare|répare|O} les vélos des enfants dans la cour.
+Quand un colis arrive, sa femme et lui {previennent|préviennent|O} le voisin par un petit mot.
+L'an prochain, ils {prendrons|prendront|C} leur retraite en Bretagne.
+Toute la résidence {espèrent|espère|C} qu'ils reviendront nous voir.
