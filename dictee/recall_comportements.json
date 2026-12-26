@@ -1236,7 +1236,15 @@
 "Avec elles voyage un interprète.",
 "Chez elle sont arrivés deux colis.",
 "Autour d'elle sont réunis ses amis.",
-"Derrière elle sont garés trois camions."
+"Derrière elle sont garés trois camions.",
+"Ils prennent le bus.",
+"Elles viendront demain.",
+"Il prend le bus.",
+"Il faut qu'ils prennent leur temps.",
+"Il reste trois places.",
+"Il suffit de quelques minutes.",
+"Il semble que le train soit en retard.",
+"Avec son cousin, elle part en randonnée."
 ],
 "elide": [
 [
@@ -1726,8 +1734,8 @@
 ],
 [
 "Il vissèrent les planches.",
-"vissèrent",
-"vissa"
+"Il",
+"Ils"
 ],
 [
 "Nous vissèrent les planches.",
@@ -1736,8 +1744,8 @@
 ],
 [
 "Il tissèrent la toile.",
-"tissèrent",
-"tissa"
+"Il",
+"Ils"
 ],
 [
 "Ils soulais leurs voisins.",
@@ -5386,23 +5394,23 @@
 ],
 [
 "Après le repas elle rangent la table.",
-"rangent",
-"range"
+"elle",
+"elles"
 ],
 [
 "Chez elle, elle préparent des crêpes.",
-"préparent",
-"prépare"
+"elle",
+"elles"
 ],
 [
 "Après elle rangent la table.",
-"rangent",
-"range"
+"elle",
+"elles"
 ],
 [
 "Bien sur elle viennent avec nous.",
-"viennent",
-"vient"
+"elle",
+"elles"
 ],
 [
 "J'appelle mon frère et elle arrivent aussitôt.",
@@ -5418,6 +5426,221 @@
 "Après le repas elles range la table.",
 "range",
 "rangent"
+],
+[
+"Il finissent leurs devoirs avant le dîner.",
+"Il",
+"Ils"
+],
+[
+"Elle prennent le bus de huit heures.",
+"Elle",
+"Elles"
+],
+[
+"Il viennent nous voir dimanche.",
+"Il",
+"Ils"
+],
+[
+"Elle peuvent venir demain.",
+"Elle",
+"Elles"
+],
+[
+"Il veulent un chien.",
+"Il",
+"Ils"
+],
+[
+"Il doivent partir tôt.",
+"Il",
+"Ils"
+],
+[
+"Il montèrent la tente avant la pluie.",
+"Il",
+"Ils"
+],
+[
+"Elle viendront nous voir cet été.",
+"Elle",
+"Elles"
+],
+[
+"Il partirent avant la nuit.",
+"Il",
+"Ils"
+],
+[
+"Elle seront là vers midi.",
+"Elle",
+"Elles"
+],
+[
+"Il ne viennent pas ce soir.",
+"Il",
+"Ils"
+],
+[
+"Elle nous écrivent chaque mois.",
+"Elle",
+"Elles"
+],
+[
+"Il m'attendent devant la gare.",
+"Il",
+"Ils"
+],
+[
+"Il se plaignent du bruit.",
+"Il",
+"Ils"
+],
+[
+"Il les attendent devant la porte.",
+"Il",
+"Ils"
+],
+[
+"Lorsqu'il viennent, la maison est pleine.",
+"Lorsqu'il",
+"Lorsqu'ils"
+],
+[
+"Ma tante pense qu'elle peuvent gagner.",
+"qu'elle",
+"qu'elles"
+],
+[
+"Il mangent à la cantine le midi.",
+"Il",
+"Ils"
+],
+[
+"Elle dansent tous les samedis.",
+"Elle",
+"Elles"
+],
+[
+"Il jouaient souvent aux cartes.",
+"Il",
+"Ils"
+],
+[
+"Il arrivent fatigués de leur voyage.",
+"Il",
+"Ils"
+],
+[
+"Elle restent amies malgré tout.",
+"Elle",
+"Elles"
+],
+[
+"Quand il arrivent, on passe à table.",
+"il",
+"ils"
+],
+[
+"Mon oncle dit qu'il habitent près de la gare.",
+"qu'il",
+"qu'ils"
+],
+[
+"Il ne mangent pas de viande.",
+"Il",
+"Ils"
+],
+[
+"Elle se promènent au bord du lac.",
+"Elle",
+"Elles"
+],
+[
+"Il faut qu'il prennent leur temps.",
+"qu'il",
+"qu'ils"
+],
+[
+"Je veux qu'elle viennent avec nous.",
+"qu'elle",
+"qu'elles"
+],
+[
+"Il arrivent de Lyon ce soir.",
+"Il",
+"Ils"
+],
+[
+"Il restent calmes malgré le bruit.",
+"Il",
+"Ils"
+],
+[
+"Il restent trois places dans le car.",
+"restent",
+"reste"
+],
+[
+"Il manquent deux chaises autour de la table.",
+"manquent",
+"manque"
+],
+[
+"Il existent plusieurs solutions.",
+"existent",
+"existe"
+],
+[
+"Il se passent des choses étranges dans ce grenier.",
+"passent",
+"passe"
+],
+[
+"Il arrivent parfois des pannes en hiver.",
+"arrivent",
+"arrive"
+],
+[
+"Il semblent que le train soit en retard.",
+"semblent",
+"semble"
+],
+[
+"Il suffisent de quelques minutes.",
+"suffisent",
+"suffit"
+],
+[
+"Il s'agissent de ses affaires.",
+"s'agissent",
+"s'agit"
+],
+[
+"Il conviennent que chacun apporte un plat.",
+"conviennent",
+"convient"
+],
+[
+"Il président la séance.",
+"président",
+"préside"
+],
+[
+"On prennent le bus.",
+"prennent",
+"prend"
+],
+[
+"Avec son cousin, elle partent en randonnée.",
+"partent",
+"part"
+],
+[
+"Hier, avec sa voisine, il prennent le train de midi.",
+"prennent",
+"prend"
 ]
 ],
 "palier": [
@@ -6155,6 +6378,181 @@
 "Mon frère a peut être oublié ses clés sur la table.",
 "peut",
 "vigilance"
+],
+[
+"Il vissèrent les planches.",
+"Il",
+"auto"
+],
+[
+"Il tissèrent la toile.",
+"Il",
+"auto"
+],
+[
+"Après le repas elle rangent la table.",
+"elle",
+"vigilance"
+],
+[
+"Après elle rangent la table.",
+"elle",
+"vigilance"
+],
+[
+"Bien sur elle viennent avec nous.",
+"elle",
+"auto"
+],
+[
+"Il finissent leurs devoirs avant le dîner.",
+"Il",
+"auto"
+],
+[
+"Elle prennent le bus de huit heures.",
+"Elle",
+"auto"
+],
+[
+"Il viennent nous voir dimanche.",
+"Il",
+"auto"
+],
+[
+"Elle peuvent venir demain.",
+"Elle",
+"auto"
+],
+[
+"Il veulent un chien.",
+"Il",
+"auto"
+],
+[
+"Il doivent partir tôt.",
+"Il",
+"auto"
+],
+[
+"Il montèrent la tente avant la pluie.",
+"Il",
+"auto"
+],
+[
+"Elle viendront nous voir cet été.",
+"Elle",
+"auto"
+],
+[
+"Il partirent avant la nuit.",
+"Il",
+"auto"
+],
+[
+"Elle seront là vers midi.",
+"Elle",
+"auto"
+],
+[
+"Il ne viennent pas ce soir.",
+"Il",
+"auto"
+],
+[
+"Elle nous écrivent chaque mois.",
+"Elle",
+"auto"
+],
+[
+"Il m'attendent devant la gare.",
+"Il",
+"auto"
+],
+[
+"Il se plaignent du bruit.",
+"Il",
+"auto"
+],
+[
+"Il les attendent devant la porte.",
+"Il",
+"auto"
+],
+[
+"Lorsqu'il viennent, la maison est pleine.",
+"Lorsqu'il",
+"auto"
+],
+[
+"Ma tante pense qu'elle peuvent gagner.",
+"qu'elle",
+"auto"
+],
+[
+"Il mangent à la cantine le midi.",
+"Il",
+"vigilance"
+],
+[
+"Elle dansent tous les samedis.",
+"Elle",
+"vigilance"
+],
+[
+"Il jouaient souvent aux cartes.",
+"Il",
+"vigilance"
+],
+[
+"Il arrivent fatigués de leur voyage.",
+"Il",
+"vigilance"
+],
+[
+"Elle restent amies malgré tout.",
+"Elle",
+"vigilance"
+],
+[
+"Quand il arrivent, on passe à table.",
+"il",
+"vigilance"
+],
+[
+"Mon oncle dit qu'il habitent près de la gare.",
+"qu'il",
+"vigilance"
+],
+[
+"Il ne mangent pas de viande.",
+"Il",
+"vigilance"
+],
+[
+"Elle se promènent au bord du lac.",
+"Elle",
+"vigilance"
+],
+[
+"Il faut qu'il prennent leur temps.",
+"qu'il",
+"vigilance"
+],
+[
+"Je veux qu'elle viennent avec nous.",
+"qu'elle",
+"vigilance"
+],
+[
+"Il arrivent de Lyon ce soir.",
+"Il",
+"vigilance"
+],
+[
+"Il restent calmes malgré le bruit.",
+"Il",
+"vigilance"
 ]
 ],
 "vig": [
@@ -6613,6 +7011,10 @@
 [
 "On ignore s'il ou elle était présent à la réunion.",
 "présent"
+],
+[
+"Avec son cousin, elle partent en randonnée.",
+"elle"
 ]
 ],
 "sans_proposition": [
@@ -6640,6 +7042,51 @@
 "Elle dit que son frère a peut être oublié le rendez-vous.",
 "peut",
 "pu"
+],
+[
+"Il vissèrent les planches.",
+"vissèrent",
+"vissa"
+],
+[
+"Il tissèrent la toile.",
+"tissèrent",
+"tissa"
+],
+[
+"Après le repas elle rangent la table.",
+"rangent",
+"range"
+],
+[
+"Chez elle, elle préparent des crêpes.",
+"préparent",
+"prépare"
+],
+[
+"Après elle rangent la table.",
+"rangent",
+"range"
+],
+[
+"Bien sur elle viennent avec nous.",
+"viennent",
+"vient"
+],
+[
+"Elle prennent le bus de huit heures.",
+"prennent",
+"prend"
+],
+[
+"Il mangent à la cantine le midi.",
+"mangent",
+"mange"
+],
+[
+"Elle restent amies malgré tout.",
+"amies",
+"amie"
 ]
 ]
 }

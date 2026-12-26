@@ -66,7 +66,7 @@ const CAS = [
     mots: { peut: { sugg: 'peux', oui: ['tu peux'], non: ['pouvait'] } } },
   { t: 'Le matin il sont fatigués.',   // un pronom corrigé est commandé par le VERBE qui suit
     mots: { il: { sugg: 'ils', non: ['qui commande'] } },
-    remed: { oui: ['le « s » du pluriel'], non: ['avec « je » ou « tu »'] } },
+    remed: { oui: ['le verbe est au PLURIEL', 'prend son « s »'], non: ['avec « je » ou « tu »', 'regarde ce qui commande'] } },   // liste n° 698 : l'explication nomme le verbe, plus « regarde ce qui commande »
   { t: 'Je met la table.',   // un VERBE qui prend -s, c'est je/tu — jamais « le s du pluriel »
     mots: { met: { sugg: 'mets' } },
     remed: { oui: ['avec « je » ou « tu », ce verbe prend un -s'], non: ['du pluriel'] } },
