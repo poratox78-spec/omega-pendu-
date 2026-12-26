@@ -1207,7 +1207,36 @@
 "Peut être utilisé sans pile.",
 "Peut être dangereux pour les enfants.",
 "Il arrive tard et peut être fatigué.",
-"Le vélo est léger et peut être porté d'une main."
+"Le vélo est léger et peut être porté d'une main.",
+"Mon frère et elle partent demain.",
+"Sa cousine et elle habitent à Lyon.",
+"Mes parents, mon oncle et elle arrivent ce soir.",
+"Ni le maire ni elle ne répondent aux lettres.",
+"Hier, le facteur et elle parlaient du quartier.",
+"Quand il pleut, mon chien et elle restent au salon.",
+"Je crois que mon frère et elle partent demain.",
+"Le maire et elle signèrent le registre.",
+"Sa mère et elle viendront dimanche.",
+"Karim, Lucie et elle révisent ensemble.",
+"Paul et elle sont arrivés en retard.",
+"Le chat et elle sont restés dehors.",
+"Mon père et elle sont partis tôt.",
+"Paul et elles sont arrivés hier.",
+"Mon frère et elle sont heureux.",
+"Autour d'elle dansent des enfants.",
+"Derrière elle arrivent ses deux chiens.",
+"Chez elle vivent trois chats.",
+"Avec elle travaillent deux apprentis.",
+"Contre elle se dressent plusieurs voisins.",
+"Après elle viennent les plus jeunes.",
+"À elle reviennent tous les honneurs.",
+"Grâce à elle progressent tous les élèves.",
+"Autour d'elles court un petit chien.",
+"Derrière elles marche un guide.",
+"Avec elles voyage un interprète.",
+"Chez elle sont arrivés deux colis.",
+"Autour d'elle sont réunis ses amis.",
+"Derrière elle sont garés trois camions."
 ],
 "elide": [
 [
@@ -5339,6 +5368,56 @@
 "Ce plat peut être manger froid.",
 "manger",
 "mangé"
+],
+[
+"Le chat dort et elle mangent une pomme.",
+"mangent",
+"mange"
+],
+[
+"Il range la cuisine et elle sortent le chien.",
+"sortent",
+"sort"
+],
+[
+"Mon frère arrive et elle partent aussitôt.",
+"partent",
+"part"
+],
+[
+"Après le repas elle rangent la table.",
+"rangent",
+"range"
+],
+[
+"Chez elle, elle préparent des crêpes.",
+"préparent",
+"prépare"
+],
+[
+"Après elle rangent la table.",
+"rangent",
+"range"
+],
+[
+"Bien sur elle viennent avec nous.",
+"viennent",
+"vient"
+],
+[
+"J'appelle mon frère et elle arrivent aussitôt.",
+"arrivent",
+"arrive"
+],
+[
+"Trois poules dans la cour et elles picore le pain.",
+"picore",
+"picorent"
+],
+[
+"Après le repas elles range la table.",
+"range",
+"rangent"
 ]
 ],
 "palier": [
@@ -6526,6 +6605,14 @@
 [
 "Si le temps le permet les enfants vont peut être louer un vélo.",
 "louer"
+],
+[
+"Ta sœur ou elle viendront te chercher.",
+"viendront"
+],
+[
+"On ignore s'il ou elle était présent à la réunion.",
+"présent"
 ]
 ],
 "sans_proposition": [
